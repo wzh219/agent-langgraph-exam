@@ -1,0 +1,3443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent 与 LangGraph 综合能力测试卷（90题·含PDF黄标重点）</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #4338ca;
+      --primary-hover: #3730a3;
+      --primary-soft: #eef2ff;
+      --primary-border: #a5b4fc;
+      --highlight-bg: #fef08a;
+      --highlight-soft: #fefce8;
+      --highlight-border: #eab308;
+      --highlight-text: #854d0e;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --code-bg: #f1f5f9;
+      --code-text: #be185d;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --header-h: 70px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    code {
+      font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.88em;
+      word-break: break-word;
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .topbar-inner {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 220px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #4338ca, #6366f1);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 4px 10px rgba(67, 56, 202, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .stat-pill strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .stat-pill.score-pill {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .stat-pill.score-pill strong {
+      color: var(--primary);
+    }
+
+    .timer-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 0 2px;
+    }
+
+    .timer-btn:hover {
+      color: var(--primary);
+    }
+
+    .actions-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--code-bg);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--primary-border);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(67, 56, 202, 0.25);
+    }
+
+    .btn-danger-ghost:hover {
+      border-color: var(--danger-border);
+      color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    /* Main Workspace Layout */
+    .layout {
+      max-width: 1420px;
+      margin: 22px auto 60px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Left Sidebar Answer Sheet */
+    .sidebar {
+      position: sticky;
+      top: 86px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+      max-height: calc(100vh - 104px);
+      overflow-y: auto;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 99px;
+    }
+
+    .sidebar-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .progress-wrap {
+      margin-bottom: 16px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4f46e5, #06b6d4);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .filter-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .pill-toggle {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .pill-toggle.active-hl {
+      background: var(--highlight-bg);
+      border-color: var(--highlight-border);
+      color: var(--highlight-text);
+    }
+
+    .pill-toggle.active-err {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .pill-toggle.active-un {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .sheet-group {
+      margin-bottom: 14px;
+    }
+
+    .sheet-group-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .sheet-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .sheet-cell {
+      position: relative;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .sheet-cell:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .sheet-cell.has-hl::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #eab308;
+    }
+
+    .sheet-cell.st-selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .sheet-cell.st-correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .sheet-cell.st-wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .sheet-cell.st-review {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+    }
+
+    /* Main Content Area */
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Hero Info Banner */
+    .hero-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f8faff 60%, #fefce8 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero-card h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .hero-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      max-width: 760px;
+    }
+
+    .hero-meta-grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .hero-meta-box {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+    }
+
+    .hero-meta-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .hero-meta-val {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Score Report Card */
+    .report-card {
+      display: none;
+      background: var(--surface);
+      border: 2px solid var(--primary-border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      box-shadow: var(--shadow-md);
+      animation: fadeIn 0.25s ease;
+    }
+
+    .report-card.show {
+      display: block;
+    }
+
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .report-header h2 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .report-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .report-kpi {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .report-kpi-num {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .report-kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .module-breakdown {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .mod-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      background: #fff;
+    }
+
+    .mod-item-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .mod-bar-track {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mod-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Section Header */
+    .section-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: linear-gradient(90deg, #312e81, #4338ca);
+      color: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      margin-top: 8px;
+    }
+
+    .section-banner.judge-banner {
+      background: linear-gradient(90deg, #0f766e, #0d9488);
+    }
+
+    .section-banner.short-banner {
+      background: linear-gradient(90deg, #92400e, #d97706);
+    }
+
+    .section-banner h2 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .section-banner span {
+      font-size: 13px;
+      opacity: 0.92;
+    }
+
+    /* Question Card */
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      scroll-margin-top: 90px;
+    }
+
+    .q-card:hover {
+      border-color: #cbd5e1;
+      box-shadow: var(--shadow-md);
+    }
+
+    .q-card.flash-focus {
+      animation: pulseHighlight 1.1s ease;
+    }
+
+    @keyframes pulseHighlight {
+      0% { box-shadow: 0 0 0 0 rgba(67, 56, 202, 0.45); border-color: var(--primary); }
+      70% { box-shadow: 0 0 0 10px rgba(67, 56, 202, 0); border-color: var(--primary); }
+      100% { box-shadow: var(--shadow-sm); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .q-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .q-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 7px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .q-num.judge-num {
+      background: #ccfbf1;
+      color: #0f766e;
+    }
+
+    .q-num.short-num {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .tag-mod {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .tag-hl {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--highlight-bg);
+      border: 1px solid var(--highlight-border);
+      color: var(--highlight-text);
+    }
+
+    .q-status-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .q-status-badge.ok {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .q-status-badge.bad {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+
+    .q-status-badge.sel {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .q-status-badge.rev {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid var(--warn-border);
+    }
+
+    .q-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 16px;
+      line-height: 1.72;
+    }
+
+    /* Choice Options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 15px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14.5px;
+      line-height: 1.6;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    .option-btn:hover {
+      border-color: var(--primary-border);
+      background: #fafbff;
+      transform: translateX(2px);
+    }
+
+    .opt-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: all 0.16s ease;
+    }
+
+    .opt-text {
+      flex: 1;
+    }
+
+    .opt-icon {
+      font-size: 15px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-left: 6px;
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option-btn.selected .opt-letter {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .option-btn.correct .opt-letter {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .option-btn.correct .opt-icon {
+      color: var(--success);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .option-btn.wrong .opt-letter {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .option-btn.wrong .opt-icon {
+      color: var(--danger);
+    }
+
+    /* Judge Options */
+    .judge-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .judge-btn {
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    .judge-btn:hover {
+      border-color: var(--primary-border);
+      background: #fafbff;
+      transform: translateY(-1px);
+    }
+
+    .judge-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .judge-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .judge-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    /* Analysis Box */
+    .analysis-box {
+      display: none;
+      margin-top: 14px;
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--highlight-soft);
+      border: 1px solid #fde047;
+      border-left: 4px solid var(--highlight-border);
+      font-size: 13.8px;
+      color: #334155;
+      line-height: 1.7;
+    }
+
+    .analysis-box.show {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .analysis-head {
+      font-weight: 700;
+      color: var(--highlight-text);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Short Answer Components */
+    .short-textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text);
+      resize: vertical;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .short-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.1);
+    }
+
+    .short-toolbar {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .self-eval-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .eval-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .eval-btn {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .eval-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .eval-btn.active-master {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .eval-btn.active-review {
+      background: var(--warn-bg);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .eval-btn.active-miss {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .short-answer-panel {
+      display: none;
+      margin-top: 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fcfdff;
+      overflow: hidden;
+    }
+
+    .short-answer-panel.show {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .sa-core {
+      background: var(--highlight-soft);
+      border-bottom: 1px solid #fde68a;
+      padding: 12px 16px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .sa-core-label {
+      display: inline-block;
+      background: var(--highlight-bg);
+      color: var(--highlight-text);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      margin-right: 8px;
+    }
+
+    .sa-points {
+      padding: 14px 18px 10px;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .sa-points li {
+      font-size: 14px;
+      color: #1e293b;
+      padding-left: 16px;
+      position: relative;
+      line-height: 1.7;
+    }
+
+    .sa-points li::before {
+      content: "•";
+      position: absolute;
+      left: 2px;
+      top: 0;
+      color: var(--primary);
+      font-weight: 900;
+    }
+
+    .sa-tip {
+      margin: 4px 16px 14px;
+      padding: 10px 13px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: #312e81;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .empty-state {
+      display: none;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 46px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state.show {
+      display: block;
+    }
+
+    .footer-submit-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Mobile Drawer Trigger */
+    .mobile-sheet-fab {
+      display: none;
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      z-index: 120;
+      padding: 11px 16px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      font-size: 13.5px;
+      box-shadow: 0 8px 20px rgba(67, 56, 202, 0.35);
+      cursor: pointer;
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 140;
+    }
+
+    .drawer-backdrop.show {
+      display: block;
+    }
+
+    @media (max-width: 1024px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 300px;
+        max-width: 85vw;
+        max-height: 100vh;
+        border-radius: 0;
+        z-index: 150;
+        transform: translateX(-105%);
+        transition: transform 0.24s ease;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .mobile-sheet-fab {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+      .layout {
+        padding: 0 12px;
+      }
+      .q-card {
+        padding: 16px;
+      }
+      .judge-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      .topbar, .sidebar, .mobile-sheet-fab, .drawer-backdrop, .footer-submit-bar, .short-toolbar, .report-card .btn {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+      }
+      .layout {
+        display: block;
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      .q-card {
+        break-inside: avoid;
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        margin-bottom: 12px;
+      }
+      .short-textarea {
+        min-height: 70px;
+        border: 1px dashed #94a3b8;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">AG</div>
+        <div>
+          <div class="brand-title">Agent 与 LangGraph 综合测试卷</div>
+          <div class="brand-sub">16-Agent（手搓→LangChain）& 17-LangGraph（图编排→云杉工单）</div>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-pill">已答 <strong id="statAnswered">0</strong> / 90</div>
+        <div class="stat-pill score-pill">客观得分 <strong id="statObjScore">0</strong> / 60</div>
+        <div class="stat-pill">简答自评 <strong id="statShortScore">0</strong> / 60</div>
+        <div class="stat-pill">
+          ⏱ <strong id="statTimer">00:00</strong>
+          <button type="button" class="timer-btn" id="btnToggleTimer" title="暂停/继续计时">⏸</button>
+        </div>
+      </div>
+
+      <div class="actions-bar">
+        <div class="mode-switch" role="group" aria-label="作答模式">
+          <button type="button" class="mode-btn active" id="btnModePractice" title="点击选项立即判对错并展示解析">⚡ 即时刷题</button>
+          <button type="button" class="mode-btn" id="btnModeExam" title="隐藏答案，交卷后统一判分">📝 模拟考试</button>
+        </div>
+        <button type="button" class="btn btn-primary" id="btnSubmitTop">📊 交卷 / 成绩单</button>
+        <button type="button" class="btn" id="btnToggleAllShort">👁 展开简答答案</button>
+        <button type="button" class="btn" id="btnPrint">🖨 打印</button>
+        <button type="button" class="btn btn-danger-ghost" id="btnReset">🔄 重置</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <div class="layout">
+    <!-- Left Sidebar Answer Sheet -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-section-title">
+        <span>📋 答题卡导航</span>
+        <span id="sidebarPercent" style="color: var(--primary); font-size: 12px;">0%</span>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="progressText">已完成 0 / 90 题</span>
+          <span id="accuracyText">客观正确率 --</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="filter-tabs">
+        <button type="button" class="tab-btn active" data-type="all">全部 (90)</button>
+        <button type="button" class="tab-btn" data-type="choice">选择 (40)</button>
+        <button type="button" class="tab-btn" data-type="judge">判断 (20)</button>
+        <button type="button" class="tab-btn" data-type="short">简答 (30)</button>
+      </div>
+
+      <div class="filter-pills">
+        <button type="button" class="pill-toggle" id="pillHighlight">★ 只看黄标重点</button>
+        <button type="button" class="pill-toggle" id="pillWrong">✗ 错题/需复习</button>
+        <button type="button" class="pill-toggle" id="pillUnanswered">○ 未作答</button>
+      </div>
+
+      <div class="sheet-group">
+        <div class="sheet-group-label">
+          <span>一、单项选择题 (40)</span>
+          <span id="cntChoice">0/40</span>
+        </div>
+        <div class="sheet-grid" id="sheetChoice"></div>
+      </div>
+
+      <div class="sheet-group">
+        <div class="sheet-group-label">
+          <span>二、判断题 (20)</span>
+          <span id="cntJudge">0/20</span>
+        </div>
+        <div class="sheet-grid" id="sheetJudge"></div>
+      </div>
+
+      <div class="sheet-group">
+        <div class="sheet-group-label">
+          <span>三、简答题 (30)</span>
+          <span id="cntShort">0/30</span>
+        </div>
+        <div class="sheet-grid" id="sheetShort"></div>
+      </div>
+
+      <div class="legend">
+        <span class="legend-item"><i class="legend-dot"></i>未答</span>
+        <span class="legend-item"><i class="legend-dot" style="background:var(--primary-soft);border-color:var(--primary);"></i>已选</span>
+        <span class="legend-item"><i class="legend-dot" style="background:var(--success-bg);border-color:var(--success);"></i>正确/掌握</span>
+        <span class="legend-item"><i class="legend-dot" style="background:var(--danger-bg);border-color:var(--danger);"></i>错误/未掌握</span>
+        <span class="legend-item"><i class="legend-dot" style="background:var(--warn-bg);border-color:var(--warn);"></i>需复习</span>
+        <span class="legend-item"><i class="legend-dot" style="background:#eab308;border-color:#eab308;border-radius:50%;width:7px;height:7px;"></i>PDF重点</span>
+      </div>
+    </aside>
+
+    <!-- Main Exam Content -->
+    <main class="main-col">
+      <!-- Intro Banner -->
+      <section class="hero-card">
+        <div class="hero-top">
+          <div>
+            <h1>Agent 与 LangGraph 综合能力测试卷</h1>
+            <p class="hero-desc">
+              依据《16-Agent（从手搓-LangChain框架）》与《17-LangGraph-图编排框架》两份课程文档及生产级工程实践命题。标有 <span class="tag-hl" style="padding:1px 6px;">★ PDF黄标重点</span> 的题目直击原文档黄色高亮核心考点，作答进度自动保存至本地浏览器。
+            </p>
+          </div>
+        </div>
+        <div class="hero-meta-grid">
+          <div class="hero-meta-box">
+            <div class="hero-meta-label">总题量 / 满分</div>
+            <div class="hero-meta-val">90 题 / 120 分</div>
+          </div>
+          <div class="hero-meta-box">
+            <div class="hero-meta-label">客观题（可点击判分）</div>
+            <div class="hero-meta-val">单选 40 + 判断 20（60分）</div>
+          </div>
+          <div class="hero-meta-box">
+            <div class="hero-meta-label">主观简答题（可自评）</div>
+            <div class="hero-meta-val">简答 30 题（60分）</div>
+          </div>
+          <div class="hero-meta-box">
+            <div class="hero-meta-label">PDF 黄标重点覆盖</div>
+            <div class="hero-meta-val" id="heroHighlightCount">统计中...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Score Analysis Report -->
+      <section class="report-card" id="reportCard">
+        <div class="report-header">
+          <h2>📊 成绩诊断与知识模块报告</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn" id="btnFilterWrongFromReport">✗ 只看错题与未掌握</button>
+            <button type="button" class="btn" id="btnCloseReport">收起报告</button>
+          </div>
+        </div>
+        <div class="report-summary-grid" id="reportSummaryGrid"></div>
+        <div style="font-size:13.5px; font-weight:700; margin-bottom:10px; color:var(--text);">六大知识模块掌握度分析（客观题正确率 & 简答自评）</div>
+        <div class="module-breakdown" id="moduleBreakdown"></div>
+      </section>
+
+      <!-- Section 1: Choice -->
+      <div id="secChoiceWrap">
+        <div class="section-banner">
+          <h2>一、单项选择题（共 40 题，每题 1 分，共 40 分）</h2>
+          <span>点击选项即可作答 · 选项 A/B/C/D 均衡分布</span>
+        </div>
+        <div id="choiceContainer" style="display:flex; flex-direction:column; gap:14px; margin-top:14px;"></div>
+      </div>
+
+      <!-- Section 2: Judge -->
+      <div id="secJudgeWrap">
+        <div class="section-banner judge-banner">
+          <h2>二、判断题（共 20 题，每题 1 分，共 20 分）</h2>
+          <span>点击“正确”或“错误”作答 · 专攻高频易混细节</span>
+        </div>
+        <div id="judgeContainer" style="display:flex; flex-direction:column; gap:14px; margin-top:14px;"></div>
+      </div>
+
+      <!-- Section 3: Short Answer -->
+      <div id="secShortWrap">
+        <div class="section-banner short-banner">
+          <h2>三、简答题（共 30 题，每题自评 2 分，共 60 分）</h2>
+          <span>支持在线写思路、展开评分要点与三态掌握度自评</span>
+        </div>
+        <div id="shortContainer" style="display:flex; flex-direction:column; gap:14px; margin-top:14px;"></div>
+      </div>
+
+      <div class="empty-state" id="emptyState">
+        <div style="font-size:32px; margin-bottom:8px;">🎯</div>
+        <div style="font-size:15px; font-weight:700; color:var(--text); margin-bottom:4px;">当前筛选条件下没有匹配的题目</div>
+        <div style="font-size:13px;">你可以点击左侧答题卡取消部分筛选条件以恢复浏览。</div>
+      </div>
+
+      <!-- Bottom Submit Bar -->
+      <div class="footer-submit-bar">
+        <div>
+          <div style="font-size:15px; font-weight:700; color:var(--text);">完成作答了吗？</div>
+          <div style="font-size:13px; color:var(--text-muted);" id="footerSummaryHint">随时点击交卷生成六大知识模块诊断报告，定位薄弱考点。</div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="btnScrollTop">⬆ 回到顶部</button>
+          <button type="button" class="btn btn-primary" id="btnSubmitBottom">📊 交卷并查看成绩报告</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <button type="button" class="mobile-sheet-fab" id="mobileSheetBtn">📋 答题卡</button>
+
+  <script>
+    const EXAM_DATA = {
+  "choices": [
+    {
+      "id": 1,
+      "module": "Agent基础与ReAct",
+      "highlight": true,
+      "question": "课程中对智能体（Agent）的传统定义是“LLM+规划+工具+记忆+执行”，而讲师结合底层代码实现，将智能体的本质精炼概括为下列哪一项？",
+      "options": [
+        "LLM + 微调权重 + 正则表达式，本质是规则引擎",
+        "LLM + 知识图谱 + 调度器，本质是静态有向无环图",
+        "LLM + 提示词模板 + 向量数据库，本质是一次多轮检索",
+        "LLM + 工具（函数） + 循环，智能体的本质可以认为就是一个循环"
+      ],
+      "answer": 3,
+      "analysis": "【PDF 16-Agent P1 黄标重点】讲师明确指出：“我讲智能体：LLM+工具（函数）+循环，智能体的本质可以认为就是一个循环”。大模型负责分析思考并选择工具，外部代码通过循环持续执行工具并将结果回填给模型，直到任务完成。"
+    },
+    {
+      "id": 2,
+      "module": "Agent基础与ReAct",
+      "highlight": true,
+      "question": "在 Agent 的五种常见形态（ReAct、Plan-And-Execute、Self-Ask、Thinking+Reflection、Multi-Agent）中，哪一种是所有其他形态的基座和默认首选？",
+      "options": [
+        "Thinking+Reflection（思考反思）",
+        "ReAct（思考-行动-观察）",
+        "Multi-Agent（多智能体协作）",
+        "Plan-And-Execute（计划执行）"
+      ],
+      "answer": 1,
+      "analysis": "【PDF 16-Agent P1-P2 黄标重点】ReAct 是所有其他 Agent 形态的基座与默认首选，核心思想是“思考（模型）--行动（模型）--观察（业务代码）”。另外四种形态都是 ReAct 的变形，而不是替代品。"
+    },
+    {
+      "id": 3,
+      "module": "Agent基础与ReAct",
+      "highlight": true,
+      "question": "在 ReAct 执行循环的四个环节（Thought、Action、Observation、Final Answer）中，哪一个环节必须由业务代码产生、大模型绝对不能自己编造？",
+      "options": [
+        "Action（行动）",
+        "Observation（观察）",
+        "Thought（思考）",
+        "Final Answer（最终答案）"
+      ],
+      "answer": 1,
+      "analysis": "【PDF 16-Agent P2-P3 重点】四个角色的分工必须分清：Thought、Action、Final Answer 均由大模型产生；只有 Observation（观察）必须由业务代码实际执行工具后回填给模型，严禁模型自行编造，否则会产生严重幻觉。"
+    },
+    {
+      "id": 4,
+      "module": "Agent基础与ReAct",
+      "highlight": false,
+      "question": "关于另外四种 Agent 形态与 ReAct 之间的关系，下列说法错误的是哪一项？",
+      "options": [
+        "Thinking+Reflection 相当于在原本 ReAct 外层再套一层，对生成的结果进行自我审查和反思",
+        "Self-Ask 将大问题拆成多个子问题自问自答，相当于把 Action 固定为生成子问题",
+        "Plan-And-Execute 先列完整计划再逐条执行，相当于只做 Thought + N 次 Action",
+        "Multi-Agent 中的每个独立智能体内部不能采用 ReAct 模式，必须统一改为固定代码流程"
+      ],
+      "answer": 3,
+      "analysis": "【PDF 16-Agent P1-P2】Multi-Agent 本质是“多个 ReAct + 一个调度器”，多个智能体协作分工、移交与汇总，不同的智能体内部依然优先首选 ReAct 模式完成任务，因此认为其内部不能采用 ReAct 模式的说法是错误的。"
+    },
+    {
+      "id": 5,
+      "module": "Agent基础与ReAct",
+      "highlight": false,
+      "question": "在手搓 ReAct 的 `react.py` 文件开头，代码中写了 `import tools` 但后续正文并没有直接通过 `tools.xxx` 调用它，这样写的主要原因是什么？",
+      "options": [
+        "让 OpenAI SDK 自动扫描当前目录下的全部 `.py` 文件",
+        "提前把知识库里的全部数据自动写入向量数据库",
+        "在模块导入时触发 `@register` 装饰器执行，把工具函数注册到 `TOOL_REGISTER` 字典中，防止工具列表为空",
+        "为了满足 PEP8 语法规范，避免 Python 解释器报错"
+      ],
+      "answer": 2,
+      "analysis": "【PDF 16-Agent P3-P6】工具函数在 `tools.py` 中使用了 `@register` 装饰器，只有当 `tools` 模块被导入执行时，装饰器才会运行并将 `TOOL_REGISTER[fun.__name__] = fun` 写入注册表；若不 `import tools`，`tool2Text()` 读到的工具字典将为空。"
+    },
+    {
+      "id": 6,
+      "module": "Agent基础与ReAct",
+      "highlight": false,
+      "question": "在手搓 ReAct 智能体时，`REACT_PROMPT` 提示词不能随便写，课程指出该提示词设计必须核心满足哪两个条件？",
+      "options": [
+        "① 必须包含少样本（Few-shot）翻译示例；② 必须要求模型输出 XML 格式",
+        "① 必须要求模型一次输出全部工具调用；② 必须允许模型自行推断 Observation",
+        "① 要能区分缺失信息还是不缺信息；② 要能从大模型返回结果中正确解析出工具名和工具参数",
+        "① 必须把温度参数写入系统提示词；② 必须提前告诉模型最终答案的数字范围"
+      ],
+      "answer": 2,
+      "analysis": "【PDF 16-Agent P6】提示词有两个核心要求：① 明确两种格式以区分“还缺信息（输出 Thought + Action）”与“信息已足够（输出 Thought + Final Answer）”；② 严格约定 `Action: 工具名[参数]` 等固定格式，使程序能通过正则表达式准确解析出工具和参数。"
+    },
+    {
+      "id": 7,
+      "module": "Agent基础与ReAct",
+      "highlight": true,
+      "question": "关于手搓 ReAct 智能体的核心原理总结（“去魅”三句话），以下表述完全正确的一项是？",
+      "options": [
+        "“Agent会自己纠错”是因为程序用 try/except 直接静默吞掉了所有工具异常",
+        "“Agent有记忆”是因为大模型权重在对话中实时更新了",
+        "“Agent能调用工具”是因为大模型在云端服务器直接执行了本地 Python 代码",
+        "“Agent会规划”不过是提示词要求它先写 Thought 再写 Action"
+      ],
+      "answer": 3,
+      "analysis": "【PDF 16-Agent P8 黄标重点总结】① “Agent有记忆”不过是把 scratchpad（历史过程）拼进下一次 user 消息里；② “Agent会规划”不过是提示词要求它先写 Thought 再写 Action；③ “Agent会自己纠错”是因为工具报错以 Observation 的形式回到了上下文，模型下一轮看到了。"
+    },
+    {
+      "id": 8,
+      "module": "Function Calling与工具规范",
+      "highlight": true,
+      "question": "关于 `Function Calling` 和 `Tool Calling` 的概念辨析，以下说法最准确的是哪一项？",
+      "options": [
+        "Function Calling 范围更广，包含 Tool Calling 和 MCP 外部协议调用",
+        "两者完全等价，只是 OpenAI 和 Anthropic 两家公司的不同命名习惯",
+        "Function Calling 只能用于 Python 语言，Tool Calling 才能用于 Java 和 Go 语言",
+        "Tool Calling 是当下更宽泛的新叫法，包含 Function Calling，且还包括调用外部工具（如 MCP）及模型内置工具"
+      ],
+      "answer": 3,
+      "analysis": "【PDF 16-Agent P9 黄标重点】Function Calling 是早期叫法，概念较窄，只针对我们程序中自定义工具函数的调用；Tool Calling 是当下的新叫法，概念更宽泛，包含 Function Calling，还涵盖调用外部工具（如 MCP）以及模型内置工具函数。"
+    },
+    {
+      "id": 9,
+      "module": "Function Calling与工具规范",
+      "highlight": true,
+      "question": "如果某个大模型本身不具备原生 Function Calling 能力，它是否还能在 Agent 中调用工具？",
+      "options": [
+        "能，可以依赖“提示词约定格式 + 正则解析”，但输出格式的稳定性无法保障",
+        "完全不能，必须重新预训练整个基座模型",
+        "能，只要在 OpenAI SDK 里强行传入 `tools` 参数即可自动获得原生支持",
+        "不能，只能将模型替换为固定 `if/else` 代码逻辑"
+      ],
+      "answer": 0,
+      "analysis": "【PDF 16-Agent P9】模型不具备 Function Calling 能力依然可以执行工具，方式就是第二章手搓的“提示词 + 正则解析”；但其硬伤是“格式靠提示词祈祷”，生产环境若要保证工具与参数解析的正确性和稳定性，必须选用具备 Function Calling 能力的模型。"
+    },
+    {
+      "id": 10,
+      "module": "Function Calling与工具规范",
+      "highlight": true,
+      "question": "在基于 Function Calling 改写的 `call_tool2(name: str, args: str)` 中，模型返回的 `tool.arguments` 是一个 JSON 格式字符串（如 `'{\"text\": \"5*8\"}'`），代码如何正确将其传给目标工具函数？",
+      "options": [
+        "先通过 `eval(args)` 执行表达式，再将结果传给 `fun(*params)`",
+        "先通过 `params = json.loads(args)` 将其转为字典，再通过 `fun(**params)` 进行关键字参数解包调用",
+        "先用 `args.split(',')` 切分字符串，再按位置依次传入函数",
+        "直接执行 `fun(args)`，将原始 JSON 字符串作为单参数传入"
+      ],
+      "answer": 1,
+      "analysis": "【PDF 16-Agent P10 黄标重点】在 `call_tool2` 中，必须先调用 `params = json.loads(args)` 把 JSON 字符串解析成 Python 字典，再使用 `return fun(**params)` 解包为关键字参数（如 `text='5*8'`）传给工具函数。切忌用 `eval` 以防代码注入漏洞。"
+    },
+    {
+      "id": 11,
+      "module": "Function Calling与工具规范",
+      "highlight": true,
+      "question": "在原生 Function Calling 循环中，业务代码执行完工具后需要将结果封装成工具消息追加到 `messages` 记忆中。以下哪项配置是**必须**填写的，否则模型无法确认该工具是否已执行？",
+      "options": [
+        "`role` 设为 `\"assistant\"`，并附上 `temperature` 字段",
+        "`role` 设为 `\"tool\"`，并附上与当前调用对应的 `\"tool_call_id\": tool_call.id`",
+        "`role` 设为 `\"system\"`，并把全部 JSON Schema 再发送一遍",
+        "`role` 设为 `\"user\"`，并附上 `\"action_name\": tool.name`"
+      ],
+      "answer": 1,
+      "analysis": "【PDF 16-Agent P12 黄标重点】代码明确强调：回填工具结果时必须封装为 `{\"role\": \"tool\", \"content\": res, \"tool_call_id\": tool_call.id}`。同时别忘了在此之前要先将模型返回的 `msg`（包含 `tool_calls`）通过 `messages.append(msg)` 加入历史，以保证 `tool_call_id` 严格配对。"
+    },
+    {
+      "id": 12,
+      "module": "Function Calling与工具规范",
+      "highlight": true,
+      "question": "调用 OpenAI 兼容接口 `llm.chat.completions.create(...)` 时，传入 `tools=tool_schemas` 与 `tool_choice=\"auto\"`，其中 `tool_choice=\"auto\"` 的作用是什么？",
+      "options": [
+        "让模型自主判断信息是否缺失，自行决定要不要调用工具（以及调用哪一个/几个）",
+        "强制模型每一轮都必须调用至少一个工具，不允许直接回答",
+        "禁止模型调用任何工具，仅把工具描述当作背景参考知识",
+        "让框架在本地自动并发执行列表中的所有工具，再把结果交给模型"
+      ],
+      "answer": 0,
+      "analysis": "【PDF 16-Agent P12 黄标重点】`tools=tool_schemas` 负责将工具 JSON Schema 协议绑定给模型；`tool_choice=\"auto\"` 表示让模型自主决定要不要调用工具（若信息已够则直接输出 `msg.content` 答案，若缺信息则返回 `msg.tool_calls`）。"
+    },
+    {
+      "id": 13,
+      "module": "Function Calling与工具规范",
+      "highlight": true,
+      "question": "根据 PDF 第四章《Agent工具设计规范》，以下关于工具设计的做法中，哪一项**违反**了规范要求？",
+      "options": [
+        "工具名称采用 `动词_名词` 风格命名，例如 `query_orders`、`get_users`",
+        "对于只有固定几种取值的参数（如订单状态），使用枚举（Enum）限定范围以减少模型自由发挥",
+        "在工具描述中明确写清工具做什么，并说明什么时候该用、什么时候不该用",
+        "工具执行遇到查无数据或参数不合理时，直接 `raise RuntimeError` 抛出异常终止整个会话"
+      ],
+      "answer": 3,
+      "analysis": "【PDF 16-Agent P13-P14 黄标重点】工具返回值规范明确指出：不要直接抛异常中断，而应返回模型能读懂的字符串信息（包含清晰错误说明或提示），如果有错误，把错误信息交给模型让模型自己纠错。"
+    },
+    {
+      "id": 14,
+      "module": "Function Calling与工具规范",
+      "highlight": false,
+      "question": "在 `tools_orders.py` 的真实数据库查询工具 `query_orders` 中，采用了哪项关键措施来从根源上防范大模型生成恶意输入导致的 SQL 注入攻击？",
+      "options": [
+        "在查询前先让大模型自己审查一遍自己生成的 SQL",
+        "把模型输入的字符串直接用 Python f-string 拼进 SQL 语句",
+        "使用 `?` 占位符的参数化查询 `DB.execute(sql, params)`，同时配合 `Enum` 白名单与 `limit` 上限兜底",
+        "在提示词里口头警告大模型“请勿输出 SQL 注入语句”"
+      ],
+      "answer": 2,
+      "analysis": "【PDF 16-Agent P14-P15】在 `query_orders` 中，SQL 使用 `WHERE amount >= ?` 和 `AND status = ?` 参数化查询（天然防注入），同时只暴露只读查询接口、用 `Status(str, Enum)` 做参数白名单，并用 `limit = max(1, min(int(limit), 50))` 兜底模型乱传过大上限。"
+    },
+    {
+      "id": 15,
+      "module": "Agent生产落地五雷区",
+      "highlight": true,
+      "question": "在 PDF 第五章《Agent落地的5个雷区》中，为了防止 Agent 陷入死循环或假循环，提出了“死循环防护三件套”，下列哪一项**不属于**这三件套？",
+      "options": [
+        "工具调用超时控制（总超时 `timeout_s` 与单工具线程池超时）",
+        "同名同参工具重复调用检测（`max_repeat` / `called_tools`）",
+        "将大模型的 `temperature` 调高到 1.5 以增加回答随机性",
+        "限制 Agent 执行的最大步数（`max_steps`）"
+      ],
+      "answer": 2,
+      "analysis": "【PDF 16-Agent P8 & P16 黄标重点】防止 Agent 死循环的三道防线是：① 最大步数设定；② 同名同参重复调用检测；③ 工具超时控制（防止单个工具卡死导致“假循环”）。调高 `temperature` 反而会降低工具调用的确定性与稳定性（生产中常设为 `0`）。"
+    },
+    {
+      "id": 16,
+      "module": "Agent生产落地五雷区",
+      "highlight": false,
+      "question": "在 `call_tool2` 使用 `ThreadPoolExecutor` 隔离工具调用并配合 `future.result(timeout=2.0)` 控制超时时，一旦捕获 `TimeoutError` 后调用 `future.cancel()`，其真实效果是什么？",
+      "options": [
+        "只能取消仍在线程池队列中尚未开始执行的任务；已经开始运行的任务无法被真正终止",
+        "自动回滚该工具已经写入数据库的事务数据",
+        "立即强行杀死正在操作系统内核中执行的该线程并释放全部资源",
+        "自动重新向线程池提交一次相同的任务进行重试"
+      ],
+      "answer": 0,
+      "analysis": "【PDF 16-Agent P17 代码注释】Python 的 `ThreadPoolExecutor` 无法强制杀死已运行的线程，`future.cancel()` 只能取消还在排队中的任务（已开始执行的任务无法真正终止）。因此底层 I/O 工具（如 HTTP/SQL）本身也应设置 socket/query timeout。"
+    },
+    {
+      "id": 17,
+      "module": "Agent生产落地五雷区",
+      "highlight": false,
+      "question": "在进行“同名同参工具重复调用检测”时，若某工具接收多个参数（如 `a` 和 `b`），模型第一次传入 `{\"a\": 10, \"b\": 20}`，第二次传入 `{\"b\": 20, \"a\": 10}`。为防止漏检，应当采用哪种处理方式？",
+      "options": [
+        "对参数字典使用 `json.dumps(args_dict, ensure_ascii=False, sort_keys=True)` 进行键顺序归一化后再拼接去重键",
+        "把参数全部转换成列表，按值的长度进行排序",
+        "只检查工具名称，禁止同一个工具在一次对话中被调用两次",
+        "直接对 `str(args_dict)` 做 MD5 哈希即可保证顺序无关"
+      ],
+      "answer": 0,
+      "analysis": "【PDF 16-Agent P7 & P32】Python 3.7+ 字典保留插入顺序，直接 `str(args_dict)` 会因键顺序不同得到不同字符串。使用 `json.dumps(args_dict, ensure_ascii=False, sort_keys=True)` 按键名排序序列化，就能保证参数顺序归一化。"
+    },
+    {
+      "id": 18,
+      "module": "Agent生产落地五雷区",
+      "highlight": true,
+      "question": "在 Agent 生产落地的“成本控制”雷区中，下列哪一组策略全部属于 PDF 推荐的降本措施？",
+      "options": [
+        "上下文裁剪/压缩 + 模型分层（简单用轻量模型、复杂用旗舰模型） + 记录 Token 消耗日志",
+        "关闭全部日志记录 + 所有环节统一换用最大参数旗舰模型 + 永久保留全量原始历史",
+        "把所有工具返回结果全部转成图片输入多模态大模型",
+        "禁用 Function Calling 改回手搓正则 + 去掉最大步数限制"
+      ],
+      "answer": 0,
+      "analysis": "【PDF 16-Agent P17-P18】成本控制三板斧：① 上下文信息裁剪/压缩（非必要工具输出和过老轮次做裁剪/压缩）；② 模型分层（简单分类、判断选轻量级模型，复杂推理选旗舰模型）；③ 获取并累加 `usage` 的 Token 消耗并落盘日志，核算单次任务花费。"
+    },
+    {
+      "id": 19,
+      "module": "Agent生产落地五雷区",
+      "highlight": true,
+      "question": "关于企业开发中“Agent 架构选择”与“结果验收”的落地原则，以下表述最符合工程实际的是？",
+      "options": [
+        "只要开发者自己测了三五个例子“感觉还可以”，就可以直接全量上线",
+        "实用优先，按任务类型在固定工作流、单 Agent、多 Agent 间权衡；且上线前必须建立量化测评（Eval）",
+        "无论业务多简单，都应优先上 Multi-Agent + 最新开源框架，展示技术先进性",
+        "每多接入一项新技术，系统成本不变且可维护性必然成倍提升"
+      ],
+      "answer": 1,
+      "analysis": "【PDF 16-Agent P19】企业开发一定是“实用才是最好的”，每接入一个新技术，成本、维护量和不可控因素都会增加；同时项目落地必须有测评，否则只能停留在“感觉还可以…”的盲人摸象阶段。"
+    },
+    {
+      "id": 20,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "在基于 LangChain 实现 Agent 时，使用 `@tool` 装饰器修饰普通 Python 函数（如 `calculator`）的核心作用是什么？",
+      "options": [
+        "自动为函数加上线程池并发执行能力",
+        "将函数自动注册到全局变量 `TOOL_REGISTER` 字典中",
+        "将该函数封装为 LangChain 工具对象，并自动解析其函数名、参数类型和文档字符串为 JSON Schema 格式约束",
+        "自动将函数暴露成一个 FastAPI HTTP POST 接口"
+      ],
+      "answer": 2,
+      "analysis": "【PDF 16-Agent P19 黄标重点】`@tool` 装饰器（来自 `langchain_core.tools`）会自动把 Python 函数解析成 JSON Schema 格式的约束，省去了手写冗长 JSON Schema 字典的繁琐工作。"
+    },
+    {
+      "id": 21,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "在 LangChain 中，如果需要基于 Pydantic 对工具参数进行更严格的长度、数值范围与字段描述规范（如 `Field(min_length=1, max_length=3, description=...)`），应该如何绑定到工具上？",
+      "options": [
+        "定义继承自 `pydantic.BaseModel` 的参数模型类，并通过 `@tool(args_schema=参数模型类)` 绑定到工具函数",
+        "将参数模型类直接传入 `ChatOpenAI(args_schema=...)`",
+        "将参数模型类的类名写入 `system_prompt` 即可自动触发 Pydantic 校验",
+        "在函数体内手写 `assert` 语句即可自动生成 JSON Schema 限制"
+      ],
+      "answer": 0,
+      "analysis": "【PDF 16-Agent P21 黄标重点】通过继承 `BaseModel` 定义 `CalculatorArgs` / `KBArgs` 等参数模型并使用 `Field(...)` 描述约束规则，再通过 `@tool(args_schema=KBArgs)` 绑定，可同时完善生成的 JSON Schema 并借助 Pydantic 完成规范化校验。"
+    },
+    {
+      "id": 22,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "关于在 LangChain `create_agent` 中使用 `checkpointer=InMemorySaver()` 实现多轮对话记忆，以下说法**错误**的是哪一项？",
+      "options": [
+        "`checkpointer` 内部基于 `thread_id` 区分不同会话的记忆快照，调用时需通过 `config={\"configurable\": {\"thread_id\": \"t001\"}}` 传入",
+        "默认不配 `checkpointer` 时，单次 `invoke` 内部有记忆，但多次 `invoke` 之间不具备记忆能力",
+        "`InMemorySaver()` 会自动将对话内容持久化到本地 JSON 文件，且默认跨 `thread_id` 自动共享全部用户记忆",
+        "`InMemorySaver()` 是内存级记忆，程序退出后内存释放记忆即丢失，工程落地时应换为 `RedisSaver` 或数据库持久化方案"
+      ],
+      "answer": 2,
+      "analysis": "【PDF 16-Agent P22-P23 黄标重点】`InMemorySaver()` 仅存在于进程内存中，程序结束即释放，不会落盘；且它严格按 `thread_id` 隔离会话，更换 `thread_id` 即清空/开启新会话记忆。"
+    },
+    {
+      "id": 23,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "在 LangChain 中间件开发中，若要通过 `@dataclass` 定义的 `UserInfo` 向中间件传递用户运行时私有数据（如 `user_id`、`trace_id`），下列哪一组配置是**完整且正确**的？",
+      "options": [
+        "将 `UserInfo` 实例直接 `append` 到 `messages` 列表末尾即可",
+        "在 `create_agent` 中传 `user_schema=UserInfo`，在 `agent.invoke` 中传 `config={\"user\": UserInfo(...)}`",
+        "只需在 `agent.invoke` 中传 `context=UserInfo(...)`，`create_agent` 不需要做任何声明",
+        "在 `create_agent` 中传 `context_schema=UserInfo`，在 `agent.invoke` 中传 `context=UserInfo(...)`"
+      ],
+      "answer": 3,
+      "analysis": "【PDF 16-Agent P27-P28 黄标重点】传递用户运行时私有数据必须两处配合：① 构建 Agent 时指定 `context_schema=UserInfo`（声明上下文协议）；② 调用 `agent.invoke(..., context=UserInfo(user_id=\"u001\", name=\"zs\"))` 传入具体对象；随后在中间件中通过 `runtime.context.user_id` 读取。"
+    },
+    {
+      "id": 24,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "在自定义 LangChain `AgentMiddleware` 中，如果要在每次调用具体工具函数前进行“用户工具权限校验、参数合规校验、重复调用检测以及线程池超时控制”，应该重写哪一个钩子方法？",
+      "options": [
+        "`wrap_model_call`",
+        "`wrap_tool_call`",
+        "`before_agent`",
+        "`after_model`"
+      ],
+      "answer": 1,
+      "analysis": "【PDF 16-Agent P29-P37 黄标重点】`wrap_tool_call(self, request: ToolCallRequest, handler)` 专门用于拦截每一次工具调用，可从 `request.runtime.context` 获取用户信息，从 `request.tool_call` 获取工具名、参数和 `id`，决定是直接返回拦截 `ToolMessage` 还是交给 `handler(request)` 真实执行。"
+    },
+    {
+      "id": 25,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "在 `LongMemoryMiddleware.wrap_model_call` 中，为了将从 `Store` 读取的用户长期偏好注入系统提示词，代码调用了 `request.override(system_message=SystemMessage(content=system_prompt))`。这里有一个极易踩坑的注意事项是？",
+      "options": [
+        "`override` 方法只能接受纯字符串，不能接受 `SystemMessage` 对象",
+        "`override` 方法只能在 `after_agent` 中调用，不能在 `wrap_model_call` 中调用",
+        "`override` 方法会返回一个**新的** `ModelRequest` 对象而非原地修改，必须用 `request = request.override(...)` 接收后再传给 `handler(request)`",
+        "`override` 方法会自动清空之前所有的历史 `messages`"
+      ],
+      "answer": 2,
+      "analysis": "【PDF 16-Agent P45 黄标重点】教材明确标黄提醒：“注意：override 方法会返回一个新的 request 对象，一定要接收新的 request 进行调用，不然用的是之前的”。这是不可变对象（Immutable）设计的典型特征。"
+    },
+    {
+      "id": 26,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "关于 LangChain 内置原始中间件的功能描述，以下对应关系**全部正确**的一项是？",
+      "options": [
+        "`SummarizationMiddleware` 实现中期记忆自动摘要；`TodoListMiddleware` 为智能体自动添加 `write_todos` 工具以拆解复杂任务（DeepAgent）",
+        "`PIIMiddleware` 用于限制工具调用次数防死循环；`ToolCallLimitMiddleware` 用于手机号和身份证脱敏",
+        "`ModelFallbackMiddleware` 用于清理无用工具消息；`ContextEditingMiddleware` 用于主模型故障时切换备用模型",
+        "`LLMToolSelectorMiddleware` 用于高危工具执行前暂停等待人工审批；`HumanInTheLoopMiddleware` 用于小模型筛选工具"
+      ],
+      "answer": 0,
+      "analysis": "【PDF 16-Agent P34 & P40-P42 黄标重点】`SummarizationMiddleware` 负责会话自动摘要实现中期记忆；`TodoListMiddleware` 对应 DeepAgent 思想，会自动注入 `write_todos` 工具并在返回结果 `res` 中多出 `todos` 待办清单。其余三项均故意互换了名称与用途。"
+    },
+    {
+      "id": 27,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "关于企业级智能体“三层记忆分层”（①瞬时、②中期、③长期），下列哪项描述是**正确**的？",
+      "options": [
+        "瞬时记忆和中期记忆都是跨会话生效的，只要 `user_id` 相同就不会清空",
+        "`create_agent` 默认已经自动内置了全部三层记忆，`Store` 也会全自动提取用户偏好无需人工编写逻辑",
+        "换层判断原则是：如果换个会话还要记得，就放第一层 `checkpointer`；只在本轮记得，就放第三层 `Store`",
+        "长期记忆依托 `Store`（如 `InMemoryStore`）+ 向量库，按 `namespace` 与 `user_id` 隔离，`store.get()` 返回的是 `Item` 对象，业务数据存放在 `.value` 属性上"
+      ],
+      "answer": 3,
+      "analysis": "【PDF 16-Agent P44-P45 黄标重点】① 瞬时（checkpointer）与② 中期（滚动摘要）都作用在单次会话内（同一 `thread_id`）；③ 长期（Store + 向量库）跨会话按用户生效，且 Store 不自动读写，需自己提取写入并通过 `store.get(namespace, user_id).value` 读取；`create_agent` 只自带第一层能力。"
+    },
+    {
+      "id": 28,
+      "module": "LangGraph核心机制",
+      "highlight": true,
+      "question": "相比 LangChain 原生 `create_agent`，LangGraph 图编排框架的核心定位与优势是什么？",
+      "options": [
+        "它只能构建有向无环图（DAG），不允许出现任何节点回到前面节点的环路",
+        "它能自动替代大模型的思考，不再需要调用任何 LLM API",
+        "它完全废弃了状态概念，只适合用来跑一次性无状态的单轮问答",
+        "它通过显式的“节点（Node）”和“边（Edge）”控制流程与状态，支持循环、回溯、断点续跑、人机回环（HITL），业务粒度与流程高度可控"
+      ],
+      "answer": 3,
+      "analysis": "【PDF 17-LangGraph P1 黄标重点】LangGraph 是用于构建有状态、多步骤 AI 代理的底层编排框架，核心思路是将工作流建模为“图”，通过节点和边显式控制状态与执行流，原生支持循环、回溯、断点续跑、人机回环（HITL）。"
+    },
+    {
+      "id": 29,
+      "module": "LangGraph核心机制",
+      "highlight": true,
+      "question": "在 LangGraph 的状态类定义中，若字段 `notes` 写成普通 `notes: list` 而不使用归并函数（Reducer），与写成 `notes: Annotated[list, operator.add]` 相比，多个节点依次返回 `{\"notes\": [\"...\"]}` 时会产生什么区别？",
+      "options": [
+        "不写归并函数会在编译图时直接报 `TypeError`；使用 `operator.add` 才会覆盖原值",
+        "使用 `operator.add` 会自动对列表元素按字母去重并倒序排列",
+        "两者完全一致，LangGraph 对所有 `list` 类型字段默认都会自动追加拼接",
+        "不写归并函数默认是**覆盖**效果（后一个节点会覆盖前一个节点的列表）；使用 `operator.add` 归并函数则是**追加**拼接效果"
+      ],
+      "answer": 3,
+      "analysis": "【PDF 17-LangGraph P2-P3 黄标重点】状态对象中的字段如果没有使用归并函数（reducer），默认是覆盖效果；如果使用了 `Annotated[list, operator.add]`，框架会自动将各节点返回的列表进行拼接追加。这也是 `state.py` 中强调的“Reducer 选错 = 事故”。"
+    },
+    {
+      "id": 30,
+      "module": "LangGraph核心机制",
+      "highlight": true,
+      "question": "在 LangGraph 中，继承 `MessagesState` 后自带的 `messages` 字段使用的归并函数是 `add_messages`。它与原生 `operator.add` 归并函数的本质区别是什么？",
+      "options": [
+        "`add_messages` 只接受纯字符串列表，不接受 `AIMessage` 和 `ToolMessage` 对象",
+        "`add_messages` 只能保存最近 5 条消息，超过会自动删除最早的消息",
+        "`add_messages` 会先判断消息的 `id` 是否相同：如果 `id` 相同则**覆盖更新**原消息，不相同才追加；而原生 `add` 不判断 `id` 直接追加",
+        "原生 `add` 支持按 `id` 去重，而 `add_messages` 总是直接追加"
+      ],
+      "answer": 2,
+      "analysis": "【PDF 17-LangGraph P5 & P31 黄标重点】`add_messages` 认得消息 `id`，在重试、流式更新或人工修改某条历史消息的场景下，同 `id` 会覆盖原消息而不是多出重复消息；而原生 `operator.add` 不看 `id` 直接追加。"
+    },
+    {
+      "id": 31,
+      "module": "LangGraph核心机制",
+      "highlight": true,
+      "question": "高频面试题：LangGraph 状态类支持 4 种编写方式（`TypedDict`、`MessagesState`、`@dataclass`、`BaseModel`）。如果既不需要对字段进行复杂校验，也不需要为字段赋默认值，课程优先推荐哪种方式？",
+      "options": [
+        "使用普通 Python 全局 `dict` 变量替代状态类",
+        "继承 `TypedDict`，因为它最轻量级，优先推荐",
+        "使用 `@dataclass` 装饰器，因为它会自动提供 JSON Schema 校验",
+        "继承 Pydantic `BaseModel`，因为它的运行时开销最低"
+      ],
+      "answer": 1,
+      "analysis": "【PDF 17-LangGraph P5 黄标重点】选型口诀：需要数据校验 -> 选 `BaseModel`；不校验但需要赋默认值 -> 选 `@dataclass`；上述两个要求都没有 -> 优先推荐继承 `TypedDict`（最轻量级）；若以对话消息为核心则可直接继承 `MessagesState`（本质也是 `TypedDict`）。"
+    },
+    {
+      "id": 32,
+      "module": "LangGraph核心机制",
+      "highlight": true,
+      "question": "关于 LangGraph 中路由节点（条件边函数）及其注册方式 `sg.add_conditional_edges(...)`，下列说法正确的是？",
+      "options": [
+        "路由节点的目的是分发后续节点而非更新状态，因此返回值是一个标识性字符串；当返回值与目标节点名完全相同时，`add_conditional_edges` 的第三个映射字典参数可以省略",
+        "路由节点必须先通过 `sg.add_node(...)` 注册为图上的普通节点，才能传给 `add_conditional_edges`",
+        "一张 StateGraph 中最多只能包含一条条件边",
+        "路由节点也必须返回一个字典来更新 State，否则图执行会报错"
+      ],
+      "answer": 0,
+      "analysis": "【PDF 17-LangGraph P5-P7 黄标重点】路由节点（路由函数）不更新状态，不作为普通节点 `add_node`，而是作为第二个参数传入 `add_conditional_edges(源节点, 路由函数, 映射字典)`，返回标识性字符串；若返回字符串直接就是目标节点名（或 `END`），第三个映射字典可以省略。"
+    },
+    {
+      "id": 33,
+      "module": "LangGraph核心机制",
+      "highlight": true,
+      "question": "在使用 LangGraph 手动搭建“大模型 + 工具”的 ReAct 循环图时，若忘记执行 `llm = llm.bind_tools([calculator])`，会出现什么后果？",
+      "options": [
+        "`ToolNode([calculator])` 在初始化时直接抛出语法错误",
+        "大模型在被调用时看不到工具描述协议，不具备生成 `tool_calls` 选择工具的能力",
+        "路由节点会自动帮大模型补齐 `tool_calls` 字段",
+        "图编译 `sg.compile()` 时会直接拒绝编译"
+      ],
+      "answer": 1,
+      "analysis": "【PDF 17-LangGraph P9-P10 黄标重点】“模型需要绑定工具列表，否则模型不具备选择工具的能力”。`ToolNode` 负责“执行”工具，而 `llm.bind_tools([...])` 负责把工具 Schema 告知模型，让模型能产出 `AIMessage.tool_calls`；二者缺一不可。"
+    },
+    {
+      "id": 34,
+      "module": "LangGraph核心机制",
+      "highlight": true,
+      "question": "在 LangGraph 中使用内置 `ToolNode([calculator])` 时，关于 `handle_tool_errors` 参数的描述，以下哪一项是**正确**的？",
+      "options": [
+        "默认情况下，工具参数有问题时 `ToolNode` 会返回错误文本给大模型修正，但工具函数内部抛异常会直接崩掉；设置 `handle_tool_errors=True` 后，两者都不会崩，都会返回包含错误信息的 `ToolMessage` 交给模型修正",
+        "设置 `handle_tool_errors=True` 后，出错的工具会被自动跳过且不向 `messages` 写入任何消息",
+        "默认情况下，只要工具参数错误或工具内部抛出异常，程序都会直接崩溃退出",
+        "`handle_tool_errors=True` 可以自动修复工具代码中的 Bug 并热更新 Python 文件"
+      ],
+      "answer": 0,
+      "analysis": "【PDF 17-LangGraph P12-P13 黄标重点】`ToolNode` 默认对参数校验错误会兜底返回错误文本，但遇到工具内部抛出的业务异常（如 `raise ValueError`）默认会直接抛出导致图崩掉；开启 `handle_tool_errors=True` 后（或在工具内部手动 `try/except` 返回文本），都会转为 `ToolMessage` 交给模型自我修正。"
+    },
+    {
+      "id": 35,
+      "module": "LangGraph核心机制",
+      "highlight": true,
+      "question": "在 LangGraph 流式调用 `graph.stream(..., stream_mode=..., version=\"v2\")` 中，关于四种常用流式模式与 `v2` 版本的表述，下列哪一项是**错误**的？",
+      "options": [
+        "`values` 模式在每个节点执行完后输出当前状态的完整全量信息，`chunk[\"data\"]` 就是完整 state",
+        "`messages` 模式以打字机方式流式输出大模型生成的 token，`chunk[\"data\"]` 是二元组 `(AIMessageChunk, metadata)`，其中 `metadata[\"langgraph_node\"]` 标明来源节点",
+        "`v2` 版本与 `v1` 版本完全一样，不同流式模式返回的数据结构依然互不统一，外层没有 `type`、`ns`、`data` 包装",
+        "`updates` 模式在每个节点执行完后仅输出该节点产生的状态增量，格式为 `{节点名: 增量字典}`"
+      ],
+      "answer": 2,
+      "analysis": "【PDF 17-LangGraph P14-P18 黄标重点】`v1` 版本不同模式返回结构不统一，解析麻烦；`v2` 版本将所有模式的输出统一包装为字典 `{\"type\": 流式模式, \"ns\": 子智能体命名空间, \"data\": 对应模式的数据}`，大幅简化了前端和后端的统一解析。"
+    },
+    {
+      "id": 36,
+      "module": "云杉工单实战与架构",
+      "highlight": false,
+      "question": "在云杉优选售后工单系统的 `state.py` 中，为什么明确约束“80 万行订单分析明细 `refund_facts.csv` 不能放进 `TicketState`，State 里只放判断需要的东西”？",
+      "options": [
+        "因为 `csv.DictReader` 读取的数据不能存入字典",
+        "因为 LangGraph 禁止节点访问外部磁盘文件",
+        "因为 Python 的 `TypedDict` 语法限制最多只能存 100 行数据",
+        "防止状态膨胀导致 Checkpointer 快照序列化/持久化极慢、内存暴涨以及传给模型时撑爆上下文窗口"
+      ],
+      "answer": 3,
+      "analysis": "【PDF 17-LangGraph P31】`TicketState` 是全图唯一的数据通道且每步可能被 Checkpointer 持久化快照。State 应当极度精简，只放“判断需要的最小事实/线索（指路的东西）”，海量明细留在外部文件或数据库中按需查询聚合。"
+    },
+    {
+      "id": 37,
+      "module": "云杉工单实战与架构",
+      "highlight": false,
+      "question": "在云杉优选工单系统的 `nodes.py` 中，规则 R3（同一订单已退过款）不仅在 `assess` 判责节点做了校验拦截，在 `refund` 执行退款节点内部又再次遍历 `history` 做了检查。这样设计的首要工程目的是？",
+      "options": [
+        "故意增加代码行数以延长节点执行耗时",
+        "实现**幂等性保障**，防止重复请求、超时重试或流程异常跳转导致对同一订单重复打款造成资金损失",
+        "为了让 `notes` 列表看起来内容更丰富",
+        "因为 `assess` 节点无法读取 `state[\"history\"]`"
+      ],
+      "answer": 1,
+      "analysis": "【PDF 17-LangGraph P29-P30】涉及资金扣减、退款等有副作用的操作必须具备强幂等性。在判责层和资金执行层做双重幂等校验（真实生产还需结合数据库唯一约束/分布式锁），才能杜绝重入或人工/上游误触发导致的重复退款事故。"
+    },
+    {
+      "id": 38,
+      "module": "云杉工单实战与架构",
+      "highlight": true,
+      "question": "在云杉优选工单系统的 `main.py` 中，通过 FastAPI 的 `@app.middleware(\"http\")` 生成 `thread_id` 并赋值给 `request.state.thread_id`，随后在 `/api/langgraph/ticket` 路由中取出使用。以下关于 `request.state` 的描述正确的是？",
+      "options": [
+        "`request.state` 会自动将 `thread_id` 写入客户端浏览器的 Cookie",
+        "`request.state` 是全局进程级单例，所有并发用户的请求共享同一个 `thread_id`",
+        "`request.state` 的作用范围仅限当前单次 HTTP 请求，可用于在中间件与路由函数之间安全传递当前请求的私有数据",
+        "`request.state` 与 LangGraph 的 `TicketState` 是同一个对象，修改它会自动写入工单的 `notes`"
+      ],
+      "answer": 2,
+      "analysis": "【PDF 17-LangGraph P34 黄标重点】FastAPI/Starlette 中 `request.state` 本质是绑定在当前请求对象上的存储容器，作用域仅为单次 HTTP 请求，天然并发安全，非常适合传递 `thread_id`、`trace_id`、鉴权后的当前用户身份等请求级上下文。"
+    },
+    {
+      "id": 39,
+      "module": "云杉工单实战与架构",
+      "highlight": true,
+      "question": "在 `nodes.py` 的大模型责任判定节点 `llm_assess` 中，为解决“仅靠提示词要求大模型输出 JSON 容易漏字段、类型错误或编造非法分类”的稳定性痛点，课程采用的核心技巧是什么？",
+      "options": [
+        "定义一个“交卷工具” `submit_judgement` 并用 `Literal` 枚举限定参数，通过 `bind_tools` 强制让大模型走 Function Calling 工具参数“交卷”",
+        "把同一个问题并发问大模型 10 次然后随机挑一个结果",
+        "把系统提示词里的“必须输出 JSON”重复粘贴 20 遍",
+        "放弃使用大模型，所有自然语言诉求全部写死正则表达式匹配"
+      ],
+      "answer": 0,
+      "analysis": "【PDF 17-LangGraph P35-P36 黄标重点】“交卷工具”技巧利用了大模型原生 Function Calling 的结构化约束解码能力，将分类字段用 `Literal` 限制为枚举、用 `Field` 约束理由，比纯提示词要求输出 JSON 稳定得多，也是面试高频笔试题的标准高分答案。"
+    },
+    {
+      "id": 40,
+      "module": "云杉工单实战与架构",
+      "highlight": true,
+      "question": "在 `llm_assess` 中使用 `submit_judgement` 交卷工具构建子图获取判责结果时，以下实现细节说法正确的是哪一项？",
+      "options": [
+        "必须给该子图接上 `ToolNode` 真正去执行 `submit_judgement` 函数体，否则拿不到大模型生成的判责参数",
+        "工具参数类型 `Literal[\"logistics\", \"user\", \"unknown\"]` 在底层翻译为工具协议时会自动转换为 JSON Schema 的 `enum` 枚举约束",
+        "如果 `ai_message.tool_calls` 为空（模型未按要求调用交卷工具），应直接抛出未捕获异常让整个接口 500 报错",
+        "给大模型拼装上下文时，应直接把 Python 内存对象地址传进提示词，不需要调用 `to_text()` 转成可读文本"
+      ],
+      "answer": 1,
+      "analysis": "【PDF 17-LangGraph P36-P38 黄标重点】① `Literal` 在底层会自动翻译为 `enum` 枚举；② 因为我们只需要模型结构化输出的“参数”，子图可以只有 `model` 节点，直接从 `ai_message.tool_calls[0][\"args\"]` 取出判定字段，无需真正执行工具体；③ 若 `tcs` 为空，返回 `{}` 以便后续走规则兜底（而非直接崩溃）。"
+    }
+  ],
+  "judges": [
+    {
+      "id": 1,
+      "module": "Agent基础与ReAct",
+      "highlight": true,
+      "question": "在 ReAct 执行循环中，Thought（思考）、Action（行动）和 Final Answer（最终答案）均由大模型产生，而 Observation（观察）必须由业务代码执行工具后回填，大模型绝对不能自己编造。",
+      "answer": true,
+      "analysis": "【正确｜PDF 16-Agent P2-P3 重点】ReAct 四个环节的边界非常清晰：模型只负责思考、发出行动指令以及在信息足够时输出最终答案；真实外部世界的反馈（Observation）只能来自代码执行工具的结果。"
+    },
+    {
+      "id": 2,
+      "module": "Agent基础与ReAct",
+      "highlight": true,
+      "question": "Plan-And-Execute、Self-Ask、Thinking+Reflection 和 Multi-Agent 是用来完全替代 ReAct 的新一代 Agent 范式，学完它们后可以不再理解 ReAct 循环。",
+      "answer": false,
+      "analysis": "【错误｜PDF 16-Agent P1-P2 黄标重点】另外四种形态全都是 ReAct 的变形，而不是替代品；ReAct 是所有 Agent 形态的基座和默认首选，“循环没搞懂，学四种变体只会背名词”。"
+    },
+    {
+      "id": 3,
+      "module": "Agent基础与ReAct",
+      "highlight": true,
+      "question": "在 Agent 运行过程中，当某个工具函数内部发生错误（如参数非法或查询失败）时，最佳实践是让工具直接抛出 Python 异常中断程序，不要把错误信息返回给大模型。",
+      "answer": false,
+      "analysis": "【错误｜PDF 16-Agent P8 & P14 黄标重点】Agent 工具异常处理不能像传统代码一样直接抛异常崩掉或静默吞掉，而应把异常转成大模型能读懂的文本信息返回（作为 Observation/ToolMessage），让大模型自动根据错误信息自我纠错。"
+    },
+    {
+      "id": 4,
+      "module": "Function Calling与工具规范",
+      "highlight": true,
+      "question": "相比手搓“提示词 + 正则解析”，原生 Function Calling 依靠模型厂商的约束解码保证输出结构合法，天然支持一次返回多个 `tool_calls` 并行调用，且每个 `tool_call.id` 都能精准追溯到具体执行结果。",
+      "answer": true,
+      "analysis": "【正确｜PDF 16-Agent P13】原生 Function Calling 在格式合法性、JSON Schema 复杂参数类型、多工具并行、参数校验、调用链可追溯性和 Token 开销上全面优于提示词+正则解析，是生产环境的唯一选择。"
+    },
+    {
+      "id": 5,
+      "module": "Function Calling与工具规范",
+      "highlight": true,
+      "question": "Tool Calling 是比 Function Calling 更宽泛的概念：它不仅包含调用程序中自定义的工具函数，还包括调用外部工具（如 MCP）以及模型内置的工具函数。",
+      "answer": true,
+      "analysis": "【正确｜PDF 16-Agent P9 黄标重点】Function Calling 是早期较窄的叫法，主要指代本地/程序自定义函数调用；Tool Calling 是当下更广义的新叫法，包含 Function Calling、MCP 外部工具以及内置工具。"
+    },
+    {
+      "id": 6,
+      "module": "Function Calling与工具规范",
+      "highlight": false,
+      "question": "改用原生 Function Calling 后，只要大模型在一次请求中返回了 `tool_calls`，就一定会在同一条响应的 `content` 中同步给出最终答案，因此生产代码不需要再写 `for` 循环。",
+      "answer": false,
+      "analysis": "【错误｜PDF 16-Agent P10 图解重点】“一次请求只走一步：返回 `tool_calls` 时不会同时给最终答案——生产版仍是循环”。模型只负责输出调用意图，代码执行函数并回填 `tool` 消息后，还必须再次请求大模型才能生成下一步动作或最终答案。"
+    },
+    {
+      "id": 7,
+      "module": "Function Calling与工具规范",
+      "highlight": true,
+      "question": "为了给大模型留足发挥空间，在设计 Agent 工具参数时，所有参数都应尽量定义为无限制的自由字符串，尽量避免使用枚举（Enum）或上下限约束。",
+      "answer": false,
+      "analysis": "【错误｜PDF 16-Agent P14 黄标重点】恰恰相反！对于需要限定范围的参数值，强烈建议使用枚举（Enum / Literal）限定范围，并在代码层做数值上限兜底（如 `max(1, min(int(limit), 50))`），尽量减少模型自由发挥带来的错误。"
+    },
+    {
+      "id": 8,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "基于 LangChain 实现 Agent 时，应当使用框架内置的兼容模型对象（如 `ChatOpenAI`）而非原生 `openai.OpenAI()` 客户端；配置 `max_retries=2` 后，遇到限流或超时时其内部会自动执行指数退避重试策略。",
+      "answer": true,
+      "analysis": "【正确｜PDF 16-Agent P20 代码重点】LangChain 的 `create_agent` 要求传入 LangChain 兼容的 ChatModel（如 `ChatOpenAI`、`ChatQwen`），且 `max_retries` 内置指数退避重试机制。"
+    },
+    {
+      "id": 9,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "默认情况下（未配置 `checkpointer` 时），LangChain 的 `create_agent` 在单次 `invoke` 执行循环内部是有记忆的，但跨多次独立的 `invoke` 调用时默认不具备记忆能力。",
+      "answer": true,
+      "analysis": "【正确｜PDF 16-Agent P23 黄标重点】单次调用中 Agent 会维护内部的 `messages` 列表记录工具调用与中间结果；若希望跨多次调用仍保留对话上下文，必须接入 `checkpointer`（记忆快照）并携带一致的 `thread_id`。"
+    },
+    {
+      "id": 10,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "在 LangChain 中，只要给 `create_agent` 传入了 `checkpointer=InMemorySaver()`，在调用 `agent.invoke()` 时无需传入 `thread_id`，框架会自动识别不同用户并隔离记忆。",
+      "answer": false,
+      "analysis": "【错误｜PDF 16-Agent P22-P23 黄标重点】`checkpointer` 内部严格基于 `thread_id` 区分记忆归属，执行 `invoke`/`stream` 时必须通过 `config={\"configurable\": {\"thread_id\": \"t001\"}}` 显式传入 `thread_id`，否则会报错或无法命中记忆。"
+    },
+    {
+      "id": 11,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "在 LangChain 中编写自定义中间件时，既可以通过继承 `AgentMiddleware` 类实现，也可以直接在函数上使用 `@before_agent`、`@wrap_tool_call` 等装饰器实现，而且不必把所有 6 个钩子函数写全，按需编写即可。",
+      "answer": true,
+      "analysis": "【正确｜PDF 16-Agent P34-P35 黄标重点】LangChain 中间件支持“类继承”和“函数装饰器”两种写法，且支持按需仅覆盖/编写业务需要的钩子函数。"
+    },
+    {
+      "id": 12,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "在 LangChain 自定义中间件的 `after_model` 钩子中统计 Token 消耗时，从 `ai_message.usage_metadata` 字典中读取提示词与生成 Token 的键名分别是 `prompt_tokens` 和 `completion_tokens`。",
+      "answer": false,
+      "analysis": "【错误｜PDF 16-Agent P39-P40 黄标重点细节】注意区分！原生 OpenAI SDK 的 `resp.usage` 属性名是 `prompt_tokens` 和 `completion_tokens`；但在 LangChain 标准化的 `ai_message.usage_metadata` 中，键名是 `input_tokens` 和 `output_tokens`！"
+    },
+    {
+      "id": 13,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "`SummarizationMiddleware` 在 LangChain 原生智能体中通常用于实现“中期记忆”，当消息数、Token 数或上下文比例达到 `trigger` 阈值时，会保留最近指定轮数的原始消息（`keep`），对其余更早消息做自动摘要以控成本、防上下文撑爆。",
+      "answer": true,
+      "analysis": "【正确｜PDF 16-Agent P40-P41 黄标重点】`SummarizationMiddleware` 支持 `tokens`、`messages`、`fraction` 三种触发条件，配合 `keep=(\"messages\", N)` 与自定义 `summary_prompt`，在保留近期精准上下文的同时大幅压缩历史长度。"
+    },
+    {
+      "id": 14,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "企业级智能体的三层记忆（瞬时 `checkpointer`、中期滚动摘要、长期 `Store`）在底层是三套彼此完全隔离的独立系统，不能叠加在同一个 `State` 上工作。",
+      "answer": false,
+      "analysis": "【错误｜PDF 16-Agent P44 图解重点】明确指出“三层都在同一个 State 上叠加，不是三套独立系统”。瞬时和中期针对同一会话（同 `thread_id`），长期针对同一用户（按 `user_id` 跨会话生效）。"
+    },
+    {
+      "id": 15,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "在 `LongMemoryMiddleware` 的 `wrap_model_call` 中调用 `request.override(system_message=...)` 注入用户长期偏好时，必须接收其返回的全新 `request` 对象并传给 `handler(request)`，否则修改不会生效。",
+      "answer": true,
+      "analysis": "【正确｜PDF 16-Agent P45 黄标重点】`request.override(...)` 不会原地修改原对象，而是返回一个新的 `ModelRequest` 实例；若忘记写 `request = request.override(...)`，传给 `handler` 的仍是旧提示词。"
+    },
+    {
+      "id": 16,
+      "module": "LangGraph核心机制",
+      "highlight": true,
+      "question": "在 LangGraph 中，每个普通节点函数执行结束返回字典更新状态时，必须将 State 中定义的所有字段全部赋值并返回，否则未返回的字段都会被自动清空。",
+      "answer": false,
+      "analysis": "【错误｜PDF 17-LangGraph P2-P3 黄标重点】在节点内返回数据时以字典形式返回，只需包含当前节点业务实际修改或新增的字段即可，未返回的字段会自动保留原状态中的值。"
+    },
+    {
+      "id": 17,
+      "module": "LangGraph核心机制",
+      "highlight": true,
+      "question": "在 LangGraph 中构建包含循环（环路）的图时，不应直接依赖框架默认的最大递归次数来兜底，而应通过路由节点的步数条件或显式传入 `config={\"recursion_limit\": N}` 来控制循环结束。",
+      "answer": true,
+      "analysis": "【正确｜PDF 17-LangGraph P8-P9 黄标重点】PDF 指出 LangGraph 循环由边控制生成，其默认最大递归轮次过大（教材标黄提及 10007；在部分版本默认 25 同样可能造成高额 Token 浪费），无法直接当业务兜底，生产中必须通过路由节点步数校验或 `config={\"recursion_limit\": N}` 显式限流。"
+    },
+    {
+      "id": 18,
+      "module": "LangGraph核心机制",
+      "highlight": true,
+      "question": "在 LangGraph 的流式输出中，`stream_mode=\"updates\"` 会输出每个节点执行后的全量状态快照，而 `stream_mode=\"values\"` 仅输出该节点对状态产生的增量变化。",
+      "answer": false,
+      "analysis": "【错误｜PDF 17-LangGraph P14 & P16-P17 黄标重点】两者正好相反！`values` 输出每个节点执行完后的完整全量状态；`updates` 仅输出该节点对状态的增量修改（格式为 `{节点名: 增量字段字典}`）。"
+    },
+    {
+      "id": 19,
+      "module": "LangGraph核心机制",
+      "highlight": true,
+      "question": "使用 LangGraph 的 `stream_mode=\"custom\"` 流式模式时，即便节点内部不调用 `get_stream_writer()` 主动写入数据，框架也会自动把节点执行百分比推送到流式结果中。",
+      "answer": false,
+      "analysis": "【错误｜PDF 17-LangGraph P14 & P18 黄标重点】`custom` 模式下必须在节点内部调用 `sw = get_stream_writer()` 并显式执行 `sw({...})` 写入自定义数据（如进度百分比），否则流式输出中不会产生任何 `custom` 数据。"
+    },
+    {
+      "id": 20,
+      "module": "云杉工单实战与架构",
+      "highlight": false,
+      "question": "在云杉优选工单系统中，将 `Order` 和 `Shipment` 定义为独立的 `@dataclass` 业务层对外契约，可以让上层图编排代码与底层数据源解耦；未来从内存字典切换到真实数据库或 RPC 时只需改动 `store.py`。",
+      "answer": true,
+      "analysis": "【正确｜PDF 17-LangGraph P23】面向契约（接口/模型）编程是优秀的工程分层实践：`models.py` 保持稳定，底层数据访问细节全部封装在 `store.py` 中，显著降低业务代码重构风险。"
+    }
+  ],
+  "shorts": [
+    {
+      "id": 1,
+      "module": "Agent基础与ReAct",
+      "highlight": true,
+      "question": "什么是 Agent（智能体）？请对比传统定义与课程中的本质定义，并说明 ReAct 与另外四种常见 Agent 形态的关系。",
+      "answer": {
+        "core": "传统定义：LLM + 规划 + 工具 + 记忆 + 执行；课程本质定义：LLM + 工具（函数） + 循环，智能体的本质就是一个循环。",
+        "points": [
+          "【核心能力】Agent 可以像人一样对需求进行分析规划、自动选择并调用工具执行、将结果写入记忆；若执行失败，能根据历史记忆自我修正重试，直到以最终状态交付用户，把写死的固定代码流程变得智能通用。",
+          "【ReAct 基座地位】ReAct（思考-行动-观察）是所有其他 Agent 形态的基座和默认首选，另外四种形态都是 ReAct 的变形，而非替代品。",
+          "【四种变形对比】① Plan-And-Execute：先列完整计划再逐条执行（相当于只做 Thought + N 次 Action）；② Self-Ask：把大问题拆成多个子问题自问自答（Action 固定为生成子问题）；③ Thinking+Reflection：在 ReAct 外层再套一层“审自己”进行自我反思改版；④ Multi-Agent：多个 ReAct 智能体 + 一个调度器协同分工/移交/汇总。"
+        ],
+        "tip": "面试答题切忌死背名词，要先点明“循环 + 外部工具反馈”才是 Agent 与普通多轮对话的唯一分界线。"
+      }
+    },
+    {
+      "id": 2,
+      "module": "Agent基础与ReAct",
+      "highlight": true,
+      "question": "请清晰说明 ReAct 执行循环的完整流程，指出 Thought、Action、Observation、Final Answer 分别由谁产生，并解释为什么“Observation 绝不能由模型自己编造”。",
+      "answer": {
+        "core": "Thought、Action、Final Answer 均由大模型产生；唯有 Observation 必须由业务代码执行工具后回填，严禁模型编造。",
+        "points": [
+          "【完整循环】用户输入 → 模型产生 Thought（判断还缺什么信息）→ 若缺信息则模型产生 Action（工具名+参数）→ 业务代码解析并执行工具，得到真实结果作为 Observation 回填上下文 → 带着 Observation 重新回到 Thought 循环；直到信息足够 → 模型直接输出 Final Answer 返回给用户。",
+          "【分工对照】Thought（模型：推理缺什么信息）；Action（模型：决定调哪个工具及参数）；Observation（业务代码：真实查询/计算结果）；Final Answer（模型：整合观察结果生成的最终答复）。",
+          "【为何严禁模型编造 Observation】大模型参数权重是静态的、无法直接访问实时业务库/内部制度或保证精确数值计算。若模型自行编造 Observation，就脱离了真实环境反馈，本质会退化为“一本正经胡说八道”的幻觉输出。"
+        ],
+        "tip": "在手搓 Prompt 时，必须在硬性规则中显式强调“每次只输出一个 Action，写完立刻停止，等待系统提供 Observation”，甚至可通过 API `stop` 参数在 `Observation:` 处强行截断。"
+      }
+    },
+    {
+      "id": 3,
+      "module": "Agent基础与ReAct",
+      "highlight": true,
+      "question": "课程对手搓 ReAct 做了三句经典的“去魅”总结：Agent 的“有记忆”、“会规划”、“会自己纠错”在底层代码中究竟是如何实现的？",
+      "answer": {
+        "core": "Agent 底层并无神秘魔法，三大拟人化能力本质分别是上下文拼接、提示词引导与错误回灌。",
+        "points": [
+          "【“Agent 有记忆”】不过是把历史执行过程（scratchpad / `memory` 字符串或 `messages` 列表）不断拼接进下一次请求大模型的上下文中，让模型在下一轮能看到之前做过什么。",
+          "【“Agent 会规划”】不过是提示词（`REACT_PROMPT`）强制要求模型先写出 `Thought`（分析现状与缺失信息），再写出 `Action`（下一步调用的工具）。",
+          "【“Agent 会自己纠错”】不过是因为工具报错（如工具不存在、参数非法、执行超时）没有让程序直接崩溃，而是被转成可读文本以 `Observation` / `ToolMessage` 的形式回到了上下文，模型在下一轮看到报错后自主调整了调用方案。"
+        ],
+        "tip": "理解这三点后，就能看穿所有 Agent 框架（LangChain/LangGraph/AutoGen）的底层共性：一切都在围绕上下文（Context）与状态循环（Loop）做工程封装。"
+      }
+    },
+    {
+      "id": 4,
+      "module": "Agent基础与ReAct",
+      "highlight": true,
+      "question": "手搓“提示词 + 正则解析”的 ReAct 方案在生产环境中存在哪四大硬伤？对应的工业级解法分别是什么？",
+      "answer": {
+        "core": "四大硬伤分别是：格式靠祈祷、参数仅限字符串、思考与工具混杂、Token 浪费在格式上；工业级解法全面转向原生 Function Calling（`tool_calls` + JSON Schema + 原生 `tool` 消息）。",
+        "points": [
+          "【硬伤1：格式靠提示词祈祷】模型哪怕多输出一句“好的，我来调用”，正则就失配，导致任务随机失败且难复现 → 解法：使用原生 `tool_calls`（依赖模型厂商约束解码保证结构合法）。",
+          "【硬伤2：参数只能是字符串】所有工具被迫接收单个 `text` 参数，传多参数只能自己拼接再切分，参数一复杂就报错 → 解法：使用 `tool_calls` 的 JSON Schema（支持 number/boolean/enum/array/嵌套对象）。",
+          "【硬伤3：思考与工具混在一个文本块】Thought 与 Action 混在同一字符串中拆不干净，无法结构化记录与审计 → 解法：原生消息字段分离（`content` 与 `tool_calls` 独立字段）。",
+          "【硬伤4：Token 浪费在格式上】每轮都要携带冗长的格式规则说明与重复历史文本，同样任务贵 20%~40% → 解法：使用原生 `role=\"tool\"` 消息协议。"
+        ],
+        "tip": "提示词+正则解析仅适用于教学演示、理解底层原理或极少数不支持 Function Calling 的极端受限小模型；生产环境应坚定选择原生 Function Calling。"
+      }
+    },
+    {
+      "id": 5,
+      "module": "Agent基础与ReAct",
+      "highlight": true,
+      "question": "在 Agent 系统中，工具执行出现异常时应该如何处理？这与传统后端开发中的 `try/except` 思路有何本质不同？",
+      "answer": {
+        "core": "核心原则：不要直接抛出异常终止循环，也不要静默吞掉；而是捕获异常并转化为大模型能读懂的文本信息，重新交回给大模型让其自主纠错。",
+        "points": [
+          "【传统代码思维】遇到 `ValueError`、参数错误或查无工具时，通常直接向上 `raise` 抛异常中断接口并返回 500/400，由调用方（人类程序员或前端）排查。",
+          "【Agent 纠错思维】大模型是“动态调用方”，应当在工具内部或工具调用封装层（如 `call_tool` / `wrap_tool_call` / `ToolNode(handle_tool_errors=True)`）捕获异常，返回诸如 `\"ERROR: xxx工具不存在，可用工具只有...\"` 或 `\"ERROR: 工具执行超时...\"` 的结构化/自然语言提示。",
+          "【形成纠错闭环】当这段错误文本作为 `Observation` 或 `ToolMessage` 写回上下文后，大模型在下一轮能立刻看懂失败原因，从而换用正确工具名、修正参数或向用户给出合理的降级回复。"
+        ],
+        "tip": "注意区分“可恢复的业务/参数错误”（返回给模型自愈）与“不可恢复的系统级故障/超限红线”（触发熔断并由外层兜底返回降级答案）。"
+      }
+    },
+    {
+      "id": 6,
+      "module": "Agent生产落地五雷区",
+      "highlight": true,
+      "question": "在 Agent 生产落地中，如何防止死循环以及工具卡死导致的“假循环”？请结合 `LoopGuard` 和 `ThreadPoolExecutor` 说明三道防线，并指出 `future.cancel()` 的局限性。",
+      "answer": {
+        "core": "最小死循环防护三件套：① 最大步数限制；② 同名同参重复调用检测；③ 总超时与单工具线程池超时控制。",
+        "points": [
+          "【防线1：最大步数设定（`max_steps` / `max_loop`）】绝不能给 Agent 无限循环机会，每轮递增步数，超过上限立即熔断并由外层返回降级答案。",
+          "【防线2：同名同参重复调用检测（`called_tools` / `hits` / `max_repeat`）】对 `(tool_name, 归一化后的 args)` 计数或查重；一旦重复调用，直接拦截并提示模型“该参数已执行过，请换工具或换参数”，超过阈值则终止循环。",
+          "【防线3：双重超时控制】`LoopGuard` 监控整次任务总耗时 `timeout_s`；同时通过全局 `ThreadPoolExecutor(max_workers=8)` 隔离单次工具执行，用 `future.result(timeout=_DEFAULT_TIMEOUT)` 防止单个工具阻塞卡死造成“假循环”。",
+          "【`future.cancel()` 的局限性】Python 线程无法从外部强行杀掉，`future.cancel()` 只能取消仍在排队等待执行的任务，对已开始运行的阻塞任务无法真正终止。生产中底层网络/数据库客户端自身也必须配置独立超时（如 HTTP `timeout`、SQL statement timeout），必要时用独立子进程隔离重计算任务。"
+        ],
+        "tip": "如果线程池里大量卡死任务无法终止，会把 8 个 worker 全部耗尽引发雪崩，因此底层 I/O 务必自带超时！"
+      }
+    },
+    {
+      "id": 7,
+      "module": "Function Calling与工具规范",
+      "highlight": true,
+      "question": "请辨析 `Function Calling` 与 `Tool Calling` 的联系与区别；如果某个模型不具备 Function Calling 能力，还能否执行工具？",
+      "answer": {
+        "core": "Tool Calling 是当下更宽泛的新概念，包含 Function Calling 但不完全等价；不具备 Function Calling 能力的模型虽能靠 Prompt+正则调用工具，但稳定性无法保障。",
+        "points": [
+          "【Function Calling（较窄、早期叫法）】大模型经专门训练获得的能力，能严格遵循用户传入的工具 JSON Schema 协议输出固定格式的工具名与参数；概念上主要针对我们程序内部自己定义的函数调用。",
+          "【Tool Calling（较宽、当下新叫法）】包含 Function Calling，但不仅限于本地自定义函数，还涵盖了调用外部协议工具（如 MCP Server 提供的跨进程/跨服务工具）以及模型厂商内置工具（如联网搜索、代码解释器等）。",
+          "【无能力模型能否调工具】能，借助第二章的“提示词约束 + 正则解析”方式即可，但格式很容易被模型的自然语言废话破坏；生产环境为了确保工具和参数解析正确率，必须选择原生支持 Function Calling/Tool Calling 的模型。"
+        ],
+        "tip": "注意强调核心机制：Function Calling 是“模型只输出调用意图，真实函数依然由你的业务代码执行”。"
+      }
+    },
+    {
+      "id": 8,
+      "module": "Function Calling与工具规范",
+      "highlight": true,
+      "question": "请完整描述基于原生 Function Calling 改写 ReAct 的代码执行链路，重点说明 `tools`、`tool_choice`、`json.loads` 解包与 `tool_call_id` 各自的作用。",
+      "answer": {
+        "core": "仍是受最大步数限制的 `for` 循环，但用 `tools=tool_schemas` 替代手工文本拼装，用 `msg.tool_calls` 替代正则解析，用 `role=\"tool\"` + `tool_call_id` 替代纯文本 Observation。",
+        "points": [
+          "【1. 协议绑定与决策模式】请求接口时传入 `tools=tool_schemas`（告知模型可用工具的 JSON Schema），传入 `tool_choice=\"auto\"` 让模型自主决定是直接回答还是调用工具。",
+          "【2. 记录助手消息并判断分支】取出 `msg = resp.choices[0].message` 并必须执行 `messages.append(msg)`；检查 `msg.tool_calls`：若为空说明信息充足，直接返回 `msg.content`；若非空则遍历 `tool_calls`（天然支持单轮多工具并行）。",
+          "【3. 参数反序列化与解包调用】模型返回的 `tool.arguments` 是 JSON 字符串，在 `call_tool2` 中通过 `params = json.loads(args)` 转成字典，再用 `fun(**params)` 关键字解包执行目标函数。",
+          "【4. 回填工具消息与 ID 配对】将工具结果封装为 `{\"role\": \"tool\", \"content\": res, \"tool_call_id\": tool_call.id}` 追加到 `messages`。`tool_call_id` 是强制配对凭证，缺少或错配会导致接口报错或模型不知道对应哪次调用的结果，随后进入下一轮循环继续思考。"
+        ],
+        "tip": "很多初学者容易忘记 `messages.append(msg)`，直接 append `role=\"tool\"` 消息，这会导致 OpenAI 兼容接口直接报 400 错误（tool 消息前必须紧跟含对应 `tool_calls` 的 assistant 消息）。"
+      }
+    },
+    {
+      "id": 9,
+      "module": "Function Calling与工具规范",
+      "highlight": true,
+      "question": "请写出 PDF 强调的 Agent 工具设计四条核心规范，并结合 `query_orders` 真实订单查询工具说明如何落地的安全与边界防护。",
+      "answer": {
+        "core": "工具设计是模型能否找准工具的核心，四大规范涵盖：工具名称、工具描述、参数描述（枚举限范围）、返回值（不抛异常）。",
+        "points": [
+          "【规范1：工具名称】采用清晰语义化的 `动词_名词` 命名，如 `query_orders`、`get_users`，忌用 `func1`、`do_it` 等模糊命名。",
+          "【规范2：工具描述】明确写清工具做什么，最好同时说明“什么时候应该用”以及“什么时候不能用”，减少工具间语义重叠。",
+          "【规范3：参数描述与约束】参数描述同样是模型选工具和填参的核心依据；对于有限集合参数，必须使用枚举（`Enum` / JSON Schema `enum`）限定范围，尽量减少模型自由发挥。",
+          "【规范4：工具返回值】不要直接抛异常，应返回模型能读懂的清晰字符串/JSON 信息，出错时返回可读错误说明供模型自愈。",
+          "【`query_orders` 安全落地实践】① 只读设计，不暴露危险写 SQL；② `Status(str, Enum)` 参数白名单；③ `limit = max(1, min(int(limit), 50))` 在代码层强制兜住上限（不完全轻信模型遵守 schema 的 `maximum`）；④ 使用 `?` 占位符参数化查询 `DB.execute(sql, params)`，从根源防 SQL 注入。"
+        ],
+        "tip": "记住安全铁律：JSON Schema 约束只是给模型看的“软提示/一层过滤”，服务端工具代码自身必须做二次硬校验（防御纵深原则）。"
+      }
+    },
+    {
+      "id": 10,
+      "module": "Agent生产落地五雷区",
+      "highlight": true,
+      "question": "请总结 Agent 生产落地的五大雷区（含结果验收），并针对其中的“成本控制”给出至少 3 项具体可落地的工程策略。",
+      "answer": {
+        "core": "五大雷区：死循环、成本控制、工具权限、可观测性、Agent选型（+ 结果验收测评）。",
+        "points": [
+          "【五大雷区概览】① 死循环：防无限循环与工具卡死假循环；② 成本控制：防多轮历史与高价模型烧穿预算；③ 工具权限：调用前做参数校验和用户权限校验，高敏感/有副作用（如写库、退款）操作必须引入人工介入（HITL）；④ 可观测：Agent 内部运行是黑盒，必须落盘完整 Trace 日志以便复盘审计；⑤ Agent 选型与验收：实用优先（固定工作流 / 单 Agent / 多 Agent 按需选用，忌为炫技堆复杂度），且上线前必须建评测集（Eval）量化验收，不能靠“感觉还可以”。",
+          "【成本控制策略1：上下文裁剪与压缩】评估工具返回体是否冗余（去掉无关字段/截断超长文本）；对多轮历史消息进行窗口裁剪或滚动摘要（如 `SummarizationMiddleware`）。",
+          "【成本控制策略2：模型分层路由】根据任务复杂度选型：意图分类、工具初筛（如 `LLMToolSelectorMiddleware`）、简单判断用便宜快速的轻量模型；复杂推理和最终决策才用旗舰模型。",
+          "【成本控制策略3：Token 消耗精细化计量与限流】每次模型响应后累加 `prompt_tokens`/`completion_tokens`（或 `input_tokens`/`output_tokens`）随 Trace 落盘换算成本，并配合 `ModelCallLimitMiddleware` 设调用上限。"
+        ],
+        "tip": "额外拓展：工业界降本还可结合 Prompt Caching（前缀缓存），把稳定的系统提示词与工具 Schema 放最前面以大幅降低重复输入 Token 费用。"
+      }
+    },
+    {
+      "id": 11,
+      "module": "Agent生产落地五雷区",
+      "highlight": false,
+      "question": "为什么企业级 Agent 必须建设“可观测性（Trace 日志）”与“评测体系（Eval）”？结合 `trace.py` 说明每一步 JSONL 日志应该记录哪些关键字段。",
+      "answer": {
+        "core": "Agent 是概率驱动的多步黑盒系统，没有 Trace 就无法定位哪一步出错或花了多少钱，没有 Eval 就无法量化改动是优化还是退化。",
+        "points": [
+          "【为何需要可观测性】同一提问可能走不同工具路径，线上偶发幻觉、死循环或成本飙升时，单看最终答复根本查不出原因；必须把每一步中间过程结构化落盘备案，支持按 `trace_id` 完整回放复盘与合规审计。",
+          "【JSONL 格式优势】`trace.py` 采用每一步一行 JSON（`agent_trace.jsonl`）追加写入，天然支持流式写入、容错（单行损坏不影响全局）且方便接入 ELK/ClickHouse 等日志分析系统。",
+          "【核心记录字段】时间戳 `ts`、全链路追踪 ID `trace_id`（建议由入口网关或前端生成）、步数 `step`、思考内容 `thought`、调用动作 `action`（工具名列表）、工具参数 `args`、截断后的观察结果 `observation`、以及 `prompt_tokens` / `completion_tokens` 消耗。",
+          "【为何需要评测体系】Prompt 或模型微调往往“按下葫芦浮起瓢”，必须用覆盖典型与边界场景的固定测试集跑准确率、工具命中率、拒识率、耗时与单次成本，避免“感觉还可以”。"
+        ],
+        "tip": "在生产环境中，记录 `args` 和 `observation` 时要注意配合脱敏（如手机号、身份证、Token），避免日志泄露用户 PII 隐私。"
+      }
+    },
+    {
+      "id": 12,
+      "module": "Agent生产落地五雷区",
+      "highlight": false,
+      "question": "在实现“同名同参工具重复调用检测”时，如果工具接受多个参数，直接拿参数字典或原始字符串做去重键会有什么问题？请给出规范的归一化处理思路与代码。",
+      "answer": {
+        "core": "Python 字典不可哈希不能直接放 `set`，且键顺序不同（如 `a=10,b=20` 与 `b=20,a=10`）序列化后的原始字符串不同，会导致重复调用漏检；必须按键排序进行归一化。",
+        "points": [
+          "【问题剖析】① `dict` 是可变对象（unhashable），无法直接作为 `set` 元素或 `dict` 键；② 模型在不同轮次可能以不同键顺序生成等价参数（如 `{\"a\": 10, \"b\": 20}` 和 `{\"b\": 20, \"a\": 10}`），若直接用原始 `tool.arguments` 字符串或 `str(args_dict)` 做键，会被误判为两次不同调用，绕过死循环防护。",
+          "【归一化实现】使用 `json.dumps(args_dict, ensure_ascii=False, sort_keys=True)` 对参数字典递归按键名排序并序列化为规范字符串，再组合成元组 `key = (tool_name, args_str)` 存入 `set` 进行 O(1) 查重。",
+          "【边界注意点】若工具是查询实时变化数据（如“获取当前最新股价/订单状态”），允许合理间隔内重新查询，可改用“允许重复上限 `max_repeat`”或排除特定动态查询工具；并且单次请求开始前（如 `before_agent`）需清空本次任务的去重集合。"
+        ],
+        "tip": "关键代码仅两行：`args_str = json.dumps(args_dict, ensure_ascii=False, sort_keys=True)` 与 `key = (tool_name, args_str)`。"
+      }
+    },
+    {
+      "id": 13,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "在 LangChain 中如何声明工具并对工具参数进行规范化校验？请说明 `@tool`、`BaseModel`、`Field` 和 `args_schema` 的协作关系。",
+      "answer": {
+        "core": "通过 `@tool` 将函数转为带 JSON Schema 的工具对象；通过继承 Pydantic `BaseModel` 并用 `Field` 声明约束，再经由 `@tool(args_schema=...)` 绑定，实现强类型描述与运行时校验。",
+        "points": [
+          "【`@tool` 装饰器】来自 `langchain_core.tools`，自动读取函数名、类型注解和 docstring，将其封装为 LangChain `StructuredTool` 并生成符合 Function Calling 标准的 JSON Schema 协议。",
+          "【`BaseModel` + `Field`】继承 `pydantic.BaseModel` 定义参数实体类（如 `KBArgs`），在属性上使用 `Field(min_length=1, max_length=3, description=\"内部制度的类型\")` 精确指定字段业务含义、长度限制、数值边界或枚举类型。",
+          "【`args_schema` 绑定】在装饰器中写成 `@tool(args_schema=KBArgs)`，既能把精细的规则写入发给大模型的 JSON Schema 引导模型正确填参，也能在模型输出参数后自动触发 Pydantic 校验拦截非法入参。",
+          "【配合显式前置校验】如 PDF 作业补充所示，还可以将参数模型登记到 `ARGS_MODEL` 字典，在 `wrap_tool_call` 中间件中主动执行 `args_model(**args_dict)`，捕获校验异常后直接返回友好 `ToolMessage` 供模型修正。"
+        ],
+        "tip": "注意工具函数的 docstring 千万不能省略！LangChain 的 `@tool` 依赖 docstring 作为工具的 `description`，缺少 docstring 甚至会直接报错。"
+      }
+    },
+    {
+      "id": 14,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "请详细解释 LangChain `create_agent` 中 `checkpointer`（如 `InMemorySaver`）的工作机制：为什么单次调用有记忆而多次调用没有？`thread_id` 的作用是什么？上线时为什么必须换掉 `InMemorySaver`？",
+      "answer": {
+        "core": "单次调用内部循环自带临时 `messages` 列表；跨多次调用必须靠 `checkpointer` 持久化状态快照，并以 `thread_id` 作为会话隔离主键；生产环境须换为 Redis/Postgres 等持久化存储。",
+        "points": [
+          "【单次 vs 多次调用】未配置 `checkpointer` 时，单次 `agent.invoke(...)` 内部的“思考-工具-再思考”循环会把所有消息暂存进当次内存中的 `messages` 列表，所以单次内有记忆；但 `invoke` 返回后该临时状态即销毁，下一次 `invoke` 会全新开始，不记得上次说了什么。",
+          "【`checkpointer` 与 `thread_id`】传入 `checkpointer=InMemorySaver()` 后，框架在每一步执行后自动保存状态快照；调用 `invoke/stream` 时通过 `config={\"configurable\": {\"thread_id\": \"t001\"}}` 指定会话 ID，相同 `thread_id` 会自动加载历史快照续接对话，不同 `thread_id` 互不干扰。",
+          "【为何生产要换 `RedisSaver` / `PostgresSaver`】① `InMemorySaver` 仅存于当前进程内存中，服务重启或发布即全部丢失；② 多副本集群部署下，不同机器的内存无法共享；③ 随着会话增多内存会持续膨胀引发 OOM。因此工程落地必须换成 Redis（支持 TTL 过期）或 Postgres 持久化。"
+        ],
+        "tip": "在分布式 Web 服务中，`thread_id` 通常对应前端的一个“会话窗口 ID（session_id）”或“工单处理实例 ID”。"
+      }
+    },
+    {
+      "id": 15,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "请列出 LangChain `AgentMiddleware` 的 6 个核心钩子函数、各自的执行时机与关键参数，并对比“类继承”与“函数装饰器”两种自定义中间件写法。",
+      "answer": {
+        "core": "6 个钩子形成完整洋葱生命周期：`before_agent` → `before_model` → `wrap_model_call` → `after_model` → `wrap_tool_call`（循环） → `after_agent`；支持继承类和装饰器两种写法且均可按需编写。",
+        "points": [
+          "【4个前置/后置钩子】`before_agent`（Agent 启动前，适合初始化/重置计数器）、`before_model`（每次调模型前）、`after_model`（每次模型返回后，适合从 `state[\"messages\"][-1].usage_metadata` 累加 Token）、`after_agent`（整次 Agent 结束后，适合 Trace 落盘）。入参均为 `(state, runtime)`。",
+          "【2个环绕拦截钩子】`wrap_model_call(request: ModelRequest, handler)` 拦截模型调用（可修改提示词/工具列表/切模型后再调 `handler(request)`）；`wrap_tool_call(request: ToolCallRequest, handler)` 拦截工具调用（可做权限校验、参数校验、去重、超时隔离或直接返回自定义 `ToolMessage` 熔断）。",
+          "【两种写法对比】① 继承 `AgentMiddleware` 类：适合需要多个钩子协同、维护内部状态或资源（如线程池 `_EXECUTOR`、Token 统计器）的复合中间件；② 函数装饰器（`@before_agent`、`@wrap_tool_call` 等）：代码极其简洁，适合单一职责的轻量切面逻辑。两者都无需写全 6 个钩子，按需编写即可。"
+        ],
+        "tip": "在 `wrap_model_call` 和 `wrap_tool_call` 中，只有调用了 `return handler(request)` 才会放行真实执行；不调用 `handler` 直接返回结果即实现了“拦截短路”。"
+      }
+    },
+    {
+      "id": 16,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "在 LangChain 中，如何把调用方的用户运行时私有数据（如 `user_id`、`name`、`trace_id`）安全传递给中间件？请写出必须完成的三步配置及读取方式。",
+      "answer": {
+        "core": "通过 `@dataclass` 定义上下文实体类 → 在 `create_agent` 中声明 `context_schema` → 在 `agent.invoke` 中传入 `context` 实例，在中间件里通过 `runtime.context` 读取。",
+        "points": [
+          "【第一步：定义运行时数据实体】使用 `@dataclass` 装饰器定义 `UserInfo` 类（自动生成 `__init__`、`__repr__`、`__eq__`），声明 `user_id: str`、`name: str`、`trace_id: str` 等字段。",
+          "【第二步：绑定上下文协议】在调用 `create_agent(...)` 构建智能体时，必须显式传入 `context_schema=UserInfo`，否则运行时不允许传递自定义 `context`。",
+          "【第三步：调用时注入实例】在 `agent.invoke({\"messages\": [...]}, context=UserInfo(user_id=\"u001\", name=\"zs\", trace_id=trace_id))` 中传入本次请求的私有数据。",
+          "【中间件读取方式】在 `before_agent`/`after_agent` 等钩子中通过 `runtime.context.user_id` 读取；在 `wrap_model_call`/`wrap_tool_call` 中通过 `request.runtime.context.user_id` 读取。"
+        ],
+        "tip": "注意区分：用户私有身份数据走 `runtime.context`（不会污染发给大模型的 `messages` 列表，防止提示词注入篡改 `user_id`），绝不要让大模型自己从聊天文本里猜 `user_id` 去查权限！"
+      }
+    },
+    {
+      "id": 17,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "请基于 LangChain 的 `wrap_tool_call` 中间件，设计一条完整的生产级工具治理拦截链（按合理顺序串联权限校验、参数合规校验、重复调用检测、超时与异常保护），并解释拦截失败时为何必须带上 `tool_call_id`。",
+      "answer": {
+        "core": "按“低成本快速失败在前、真实执行在后”的顺序串联：权限校验 → 参数合规校验 → 同名同参去重 → 线程池超时与异常保护；任何拦截都必须返回带 `tool_call_id` 的 `ToolMessage`。",
+        "points": [
+          "【第1关：用户工具权限校验】从 `request.runtime.context.user_id` 查权限表，校验 `tool_name = request.tool_call[\"name\"]` 是否在授权列表内；无权限直接拦截（放最前面，防止越权探测参数或写入去重集合）。",
+          "【第2关：参数合规性校验】调用 `verify_args(request.tool_call)`，基于 `ARGS_MODEL` 的 Pydantic 模型做 `args_model(**args_dict)` 校验；非法参数直接返回详细报错 `ToolMessage`，不占用去重名额。",
+          "【第3关：同名同参重复检测】对 `args_dict` 用 `json.dumps(..., ensure_ascii=False, sort_keys=True)` 归一化后构造 `key = (tool_name, args_str)`，检查是否在去重集合中；重复则拦截提示换工具/换参，否则加入集合。",
+          "【第4关：线程池超时与异常兜底】提交 `future = self._EXECUTOR.submit(lambda: handler(request))` 并设 `future.result(timeout=...)`；捕获 `TimeoutError`（调 `future.cancel()`）及 `Exception`，全部转为包含错误文本的 `ToolMessage`。",
+          "【为何必带 `tool_call_id`】`ToolMessage(content=..., tool_call_id=request.tool_call[\"id\"])` 中的 `tool_call_id` 必须与上一条 `AIMessage.tool_calls` 中的 `id` 严格一一对应，否则大模型及 API 校验无法识别该次工具调用是否已闭合，直接触发协议错误。"
+        ],
+        "tip": "注意顺序细节：第1关权限和第2关参数校验必须在第3关 `unique.add(key)` 之前，避免非法调用被误记入“已执行集合”。"
+      }
+    },
+    {
+      "id": 18,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "如何在 LangChain 自定义中间件中统计整次 Agent 执行的 Token 总消耗并落盘 Trace 日志？请说明 4 个钩子的协作流程，并指出示例代码中 `self.usage` 在高并发 Web 服务下的隐患与改进方案。",
+      "answer": {
+        "core": "通过 `UserInfo.trace_id` 贯通请求，`__init__` 初始化 → `before_agent` 重置 → `after_model` 累加 `usage_metadata` 的 `input_tokens`/`output_tokens` → `after_agent` 调用 `log_step` 落盘。",
+        "points": [
+          "【1. 上下文传递 `trace_id`】在 `UserInfo` 中新增 `trace_id: str`，每次请求前用 `new_trace_id()`（或前端透传）生成后经 `context` 注入。",
+          "【2. 四个钩子分工】① `__init__` 初始化 `self.usage = {\"prompt\": 0, \"completion\": 0}` 与 `self.step = 0`；② `before_agent` 每次任务启动时清空 `self.unique`、归零 `self.step` 和 `self.usage`；③ `after_model` 从 `state[\"messages\"][-1].usage_metadata` 中读取 `input_tokens` 和 `output_tokens` 分别累加（注意不是 `prompt_tokens`！）；④ `after_agent` 调用 `log_step(runtime.context.trace_id, self.step, prompt_tokens=..., completion_tokens=...)` 落盘 JSONL。",
+          "【高并发隐患（工程加分项！）】如果全局共享同一个 `agent` 单例和同一个 `MyMiddleware()` 实例，多个并发请求同时执行时，实例属性 `self.usage`、`self.step`、`self.unique` 会发生严重**竞态覆盖/串数据**（请求 B 的 `before_agent` 会把请求 A 算到一半的 Token 清零）！",
+          "【改进方案】将计数和去重容器改为按 `trace_id` 分桶的字典（配线程锁，结束时 `pop` 清理），或直接挂载到本次请求的 `context` 对象 / `contextvars.ContextVar` / 图的 `State` 字段中，实现彻底的请求级隔离。"
+        ],
+        "tip": "面试官非常喜欢追问单例中间件的并发安全问题，能主动点出 `self.usage` 线程安全隐患并给出 `context`/`ContextVar` 解决方案，会极大加分！"
+      }
+    },
+    {
+      "id": 19,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "请介绍 LangChain 内置中间件 `SummarizationMiddleware` 和 `TodoListMiddleware` 的核心原理、配置要点与典型适用场景。",
+      "answer": {
+        "core": "`SummarizationMiddleware` 用于实现防上下文爆炸的“中期记忆摘要”；`TodoListMiddleware`（DeepAgent 思想）自动注入 `write_todos` 工具实现复杂任务的拆解与进度跟踪。",
+        "points": [
+          "【`SummarizationMiddleware`（中期记忆）】挂载在 `wrap_model_call` 钩子上；当多轮对话消息过长导致上下文快撑爆或 Token 成本过高时自动瘦身。",
+          "【三种触发机制（`trigger`）与保留策略（`keep`）】触发方式：① Token 总数达阈值（`{\"tokens\": 5000}`）；② `messages` 长度达阈值（`{\"messages\": 5}`）；③ 上下文占模型窗口比例（`(\"fraction\", 0.5)`，较少用）。触发后保留最近 N 轮原始消息（如 `keep=(\"messages\", 3)`），其余历史压缩为摘要；生产中强烈建议自定义 `summary_prompt` 指定必须保留的关键事实。",
+          "【`TodoListMiddleware`（任务拆解跟踪）】会自动给智能体添加一个 `write_todos` 工具，引导大模型面对多步骤复杂问题时先将任务拆解成待办清单，再按清单逐项执行并更新状态；执行完毕后 `res` 返回字典中除 `messages` 外还会包含 `todos` 清单。",
+          "【适用场景】长周期多轮客服/陪伴聊天用 `SummarizationMiddleware`；多步骤复合研报、跨工具复杂任务编排用 `TodoListMiddleware`。"
+        ],
+        "tip": "使用 `SummarizationMiddleware` 时，可以用便宜的轻量模型作为摘要 `model`（不一定非要用主模型），进一步压缩成本。"
+      }
+    },
+    {
+      "id": 20,
+      "module": "LangChain与三层记忆",
+      "highlight": true,
+      "question": "请系统阐述企业级智能体的“三层记忆分层架构”（瞬时、中期、长期），说明换层判断标准，并指出在 `LongMemoryMiddleware` 实现长期记忆时的两个关键代码注意事项。",
+      "answer": {
+        "core": "三层记忆叠加在同一个 State 上：瞬时（`checkpointer`）与中期（滚动摘要）属于单次会话（按 `thread_id`）；长期（`Store` + 向量库）属于跨会话单个用户（按 `user_id`）。",
+        "points": [
+          "【第一层：瞬时记忆（`checkpointer`）】存储完整 `messages`（含工具调用与返回），落地用 InMemory/Postgres/Redis；换 `thread_id` 即清空，Token 只增不减；`create_agent` 只自带这一层。",
+          "【第二层：中期记忆（滚动摘要）】由 `SummarizationMiddleware` 或图节点实现，保存“摘要 + 最近 N 条原文”，超阈值才触发压缩，原文仍在快照中可回溯；同样受 `thread_id` 作用域限制。",
+          "【第三层：长期记忆（`Store` + 向量库）】存储用户事实（偏好/身份/约束），通过 `namespace`（第一层隔离，如 `(\"users\", \"memories\")`）与 `key=user_id`（第二层隔离）存取；跨会话永久生效，冲突靠时间戳裁决，且 `Store` **不会自动读写**，需业务代码主动提取写入与查询注入。",
+          "【换层判断金标准】问自己一句：“换个会话还记得吗？”——需要跨会话记得放第三层；只在本单/本次会话任务内记得放第一、二层。",
+          "【`LongMemoryMiddleware` 两大代码坑点】① `store.get(namespace, user_id)` 返回的是一个 `Item` 对象，业务数据存放在 `item.value`（如 `user_info.value[\"content\"]`）上，不能直接当字典或字符串用；② 修改系统提示词调用 `request.override(system_message=...)` 会返回一个**新的** `ModelRequest` 对象，必须 `request = request.override(...)` 接收后再交给 `handler(request)`。"
+        ],
+        "tip": "PDF 演示里用 `if user_msg.startswith(\"请记住：\")` 触发写入长期记忆，真实企业落地可改为“异步旁路轻量模型提取用户画像/事实 + 向量语义检索召回”。"
+      }
+    },
+    {
+      "id": 21,
+      "module": "LangGraph核心机制",
+      "highlight": true,
+      "question": "LangChain 原生 `create_agent` 存在哪四大局限？LangGraph 通过哪三个核心概念解决这些问题？在实际企业项目中应如何看待两者的关系？",
+      "answer": {
+        "core": "原生 Agent 循环黑盒封装、控制粒度粗、缺断点回溯与并行能力；LangGraph 通过“状态（State）+ 节点（Node）+ 边（Edge）”显式编排流程；实际开发往往是 LangGraph + 原生 Agent 协同配合。",
+        "points": [
+          "【原生 `create_agent` 四大问题】① 控制粒度不可控，只能依赖暴露出来的有限中间件入口；② 对整个执行过程把控力度不够，核心循环黑盒封装在框架内部；③ 基本没有出错回溯和断点续跑能力，出错只能从头跑；④ 多工具/多分支的灵活并行编排能力弱。",
+          "【LangGraph 三大核心概念（流水线类比）】① **状态（State）**：各节点间沟通数据的载体/桥梁，本质是字典对象；② **节点（Node）**：拆分出的独立业务单元，本质是接收 State 的函数，业务粒度完全自由控制；③ **边（Edge）**：按业务需求将节点串联，支持固定边、条件路由边与回环边。在此基础上配合 Checkpointer 原生支持循环、时间旅行回溯、断点续跑与人机回环（HITL）。",
+          "【实际项目协作关系】并非“有 LangGraph 就弃用原生 Agent”。当局部子任务需要开放式自主探索时，可以直接把原生 `create_agent` 作为一个节点嵌入 LangGraph 大图中，形成“宏观业务流程靠 LangGraph 强控 + 局部智能子任务靠原生 Agent 灵活执行”的最佳拍档。"
+        ],
+        "tip": "记住业务架构选型原则：确定性越强、合规/资金风险越高的流程（如电商售后退款），越要用 LangGraph 显式状态机强控。"
+      }
+    },
+    {
+      "id": 22,
+      "module": "LangGraph核心机制",
+      "highlight": true,
+      "question": "高频面试题：LangGraph 中定义状态类（State）有哪四种方式？各自本质是什么？实际项目中应该如何选型？",
+      "answer": {
+        "core": "四种方式：`TypedDict`、`MessagesState`、`@dataclass`、Pydantic `BaseModel`；无校验且无默认值需求时优先推荐最轻量级的 `TypedDict`。",
+        "points": [
+          "【1. 继承 `TypedDict`】本质是普通 Python 字典（加静态类型提示），节点内用 `state[\"field\"]` 取值，运行时零额外对象构造开销，**最轻量级、优先推荐**（可配 `total=False` 允许初始调用时不传全部字段）。",
+          "【2. 继承 `MessagesState`】本质仍是 `TypedDict`，特点是自带 `messages: Annotated[list[AnyMessage], add_messages]` 字段，非常适合以多轮对话/工具消息为核心的 Agent 图。",
+          "【3. `@dataclass` 装饰器】本质是普通 Python 类，自动生成 `__init__`/`__repr__`/`__eq__`，节点内用属性方式 `state.field` 访问，核心优势是**方便给字段赋默认值**（注意可变容器需用 `field(default_factory=list)`）。",
+          "【4. 继承 Pydantic `BaseModel`】本质是带运行时强校验能力的类，可用 `Field(min_length=..., max_length=...)` 做严格数据合法性校验，但实例化与校验开销相对最高。",
+          "【选型速记口诀】要严格数据校验 → `BaseModel`；不校验但要默认值 → `@dataclass`；以消息流为主 → `MessagesState`；常规场景都没有特殊要求 → `TypedDict`（首选）。"
+        ],
+        "tip": "这道题在 PDF 中被明确标为“（面试题）”，答题时一定要说出每种写法的“本质 + 取值方式差异 + 选型决策树”。"
+      }
+    },
+    {
+      "id": 23,
+      "module": "LangGraph核心机制",
+      "highlight": true,
+      "question": "什么是 LangGraph 状态字段的归并函数（Reducer）？如果不配置归并函数默认行为是什么？请重点对比 `operator.add` 与 `add_messages` 的核心差异。",
+      "answer": {
+        "core": "归并函数决定节点返回的新值如何合并到现有 State 中：默认是“覆盖”，配 `operator.add` 是“无条件追加”，配 `add_messages` 是“按消息 ID 同则更新、异则追加”。",
+        "points": [
+          "【默认覆盖机制】若字段未用 `Annotated[类型, reducer]` 修饰（如 `notes: list`），后执行节点返回 `{\"notes\": [\"B\"]}` 会直接覆盖前序节点的 `[\"A\"]`，导致历史审计线索丢失（即“Reducer 选错 = 事故”）。",
+          "【`operator.add` 归并函数】适用于流水账、计数器等累加字段（如 `notes: Annotated[list[str], operator.add]`、`step: Annotated[int, operator.add]`），行为是直接将新值与旧值做 `+` 拼接或相加，**不会检查元素 ID 是否重复**。",
+          "【`add_messages` 归并函数】专用于 LangChain 消息列表（`list[AnyMessage]`），归并时会先比对消息的 `id` 字段：**若 `id` 已存在则覆盖原消息，若 `id` 不存在才追加到末尾**（还支持配合 `RemoveMessage` 删除特定消息）。",
+          "【为何消息必须用 `add_messages`】在节点失败重试、流式增量合并或人机回环修改某条历史消息时，若用原生 `add` 会把同一条消息重复塞进历史多次导致上下文错乱；`add_messages` 靠 ID 幂等更新彻底避免了这一问题。"
+        ],
+        "tip": "注意：`step: Annotated[int, operator.add]` 同样很巧妙——节点只需返回 `{\"step\": 1}`，无需自己先读再 `+1`，在并行分支汇聚时也能正确累加！"
+      }
+    },
+    {
+      "id": 24,
+      "module": "LangGraph核心机制",
+      "highlight": true,
+      "question": "在 LangGraph 中，路由节点（条件边函数）与普通业务节点在职责和返回值上有什么根本区别？`add_conditional_edges` 的三个参数分别是什么，何时可以省略第三个参数？",
+      "answer": {
+        "core": "普通节点负责处理业务并“返回字典更新状态”；路由节点不更新状态，只负责根据当前状态决定下一个去向，因此“返回有标识性的字符串”。",
+        "points": [
+          "【职责与返回值区别】普通节点通过 `sg.add_node(...)` 注册，接收 `state` 并返回 `dict`（仅含要更新的字段）；路由函数不通过 `add_node` 注册，不修改 `state`，只读取 `state` 中的判断依据（如 `verdict`、`step`、`tool_calls`）并返回一个路由标识字符串（如 `\"reject\"`、`\"tools\"`、`\"END\"`）。",
+          "【`add_conditional_edges(source, path, path_map)` 三参数】① 第1参数 `source`：来源节点名（从哪个节点执行完后分叉）；② 第2参数 `path`：路由判断函数；③ 第3参数 `path_map`（字典）：把路由函数返回的标识字符串映射到真实目标节点名或常量 `END`。",
+          "【何时可省略第三个参数】当路由函数返回的值**直接就是目标节点的准确名字**（或直接返回 `END` 常量）时，第三个映射字典参数可以省略（例如云杉工单中 `sg.add_conditional_edges(\"assess\", lambda state: verdict_dict[state[\"verdict\"]])`）。",
+          "【工程建议】即使能省略，复杂图仍建议显式写清 `path_map`（或为路由函数添加 `Literal[...]` 返回类型注解），这样调用 `graph.get_graph().draw_mermaid()` 生成架构拓扑图时才能准确画出所有分支边！"
+        ],
+        "tip": "注意区分字符串 `\"END\"` 和常量 `END`（即 `\"__end__\"`）：若路由函数返回字符串 `\"END\"`，则必须用第三参数 `{\"END\": END}` 映射，否则 LangGraph 会找不到名为 `\"END\"` 的节点而报错！"
+      }
+    },
+    {
+      "id": 25,
+      "module": "LangGraph核心机制",
+      "highlight": true,
+      "question": "请说明在 LangGraph 中搭建“大模型 + `ToolNode`”ReAct 循环图的关键步骤，并重点辨析 `ToolNode` 的 `handle_tool_errors` 参数在默认情况与设为 `True` 时的区别。",
+      "answer": {
+        "core": "核心闭环：`START → model节点（绑定了工具）→ route_model_tool 条件路由 → (有 tool_calls → ToolNode → 回到 model) / (无 tool_calls → END)`；`handle_tool_errors=True` 可防止工具内部业务异常导致整张图崩溃。",
+        "points": [
+          "【搭建5步要点】① 定义包含 `messages: Annotated[list[AnyMessage], add_messages]` 的 State；② 调用 `llm = llm.bind_tools([calculator])` 让模型具备选择工具的能力；③ 编写 `model_node` 调用 `llm.invoke(state[\"messages\"])` 返回 `{\"messages\": [res]}`；④ 编写 `route_model_tool` 检查最后一条 `AIMessage.tool_calls` 是否非空，有则路由去 `\"tools\"`，无则去 `END`；⑤ 添加系统内置 `ToolNode([calculator])` 并添加回边 `sg.add_edge(\"tools\", \"model\")` 形成 ReAct 循环。",
+          "【`handle_tool_errors` 默认行为】默认情况下，如果只是**工具参数不合法**（如传了整型给期望字符串的参数），`ToolNode` 会兜底返回错误文本交给模型修正（不崩）；但如果**工具函数内部业务逻辑抛出了异常**（如 `raise ValueError(\"错了\")`），默认是不处理的，整张图会直接崩溃抛错。",
+          "【设置 `handle_tool_errors=True` 后】无论是参数错误还是工具内部抛出异常，程序都不会崩溃，而是自动捕获并封装成包含错误说明的 `ToolMessage` 返回给大模型，让模型在下一轮循环中自我修正（当然也可在工具内部自己 `try/except` 返回错误文本）。"
+        ],
+        "tip": "同样别忘了给循环加上退出兜底：在 `route_model_tool` 中结合 `step` 判断最大轮次，或在 `invoke` 时传入合理的 `config={\"recursion_limit\": N}`。"
+      }
+    },
+    {
+      "id": 26,
+      "module": "LangGraph核心机制",
+      "highlight": true,
+      "question": "请详细对比 LangGraph 流式调用 `graph.stream()` 的四种常用模式（`values`、`updates`、`messages`、`custom`），并说明 `version=\"v2\"` 相比 `v1` 解决了什么痛点。",
+      "answer": {
+        "core": "四种模式分别面向“全量状态快照、单节点增量、LLM 逐 Token 打字机、自定义业务进度”；`version=\"v2\"` 把所有模式的返回结构统一包装为 `{\"type\", \"ns\", \"data\"}` 极大简化解析。",
+        "points": [
+          "【1. `values` 模式】每执行完一个节点，输出当前状态的**完整全量信息**（`data` 就是整个 `state` 字典），适合前端直接全量覆盖刷新状态面板或调试观测。",
+          "【2. `updates` 模式】每执行完一个节点，只输出该节点对状态产生的**增量变化**（`data` 为 `{节点名: 增量字段字典}`），传输体积小，适合精准监听特定节点（如 `if key == \"model\"`）的产出。",
+          "【3. `messages` 模式】以打字机效果实时流式输出大模型生成的每个 Token（无模型调用时无此数据）；`data` 是二元组 `(ai_chunk, meta)`，其中 `ai_chunk.content` 为增量文本，`meta[\"langgraph_node\"]` 标明了产生该 Token 的节点名。",
+          "【4. `custom` 模式】节点内部调用 `sw = get_stream_writer()` 主动写出任意自定义数据（如 `sw({\"progress\": \"30%\"})`），常用于长耗时节点向用户推送实时进度条；若节点不主动写则无数据输出。",
+          "【`v2` vs `v1` 优势】`v1` 版本下不同模式（尤其混合开启多模式流式 `stream_mode=[\"updates\", \"messages\", \"custom\"]` 或含子图时）返回的数据格式不统一，前端/网关解析代码非常割裂；`v2` 统一封装为字典 `{\"type\": 流式模式, \"ns\": 子智能体命名空间元组, \"data\": 具体数据}`，一套 `if type == ...` 即可干净解耦。"
+        ],
+        "tip": "实际生产聊天+工单前端往往会同时开启 `stream_mode=[\"messages\", \"custom\", \"updates\"]` 配合 SSE 推送：用 `custom` 画进度条、用 `messages` 做打字机回答、用 `updates` 更新右侧工单卡片！"
+      }
+    },
+    {
+      "id": 27,
+      "module": "云杉工单实战与架构",
+      "highlight": false,
+      "question": "结合云杉优选售后工单系统，请说明 `TicketState` 设计的三条核心约束，并简述该工单图的节点流转与双重幂等保障思路。",
+      "answer": {
+        "core": "状态三约束：只放判断必需数据、流水账 `notes` 用 `operator.add`、对话输出 `messages` 用 `add_messages`；业务流呈“分诊→取证→判责→路由(退款/人工/直拒)→收口通知”。",
+        "points": [
+          "【`TicketState` 三条设计约束】① **只放“判断需要的东西”**：订单、轨迹、近90天退款流水、命中的政策与结论放 State，80 万行分析明细留在外部 CSV/数仓中，State 里只放指路信息；② **`notes` 必用 `operator.add`**：它是全流程审计流水账，每个节点写一行，选错默认覆盖会导致前面线索全丢；③ **`messages` 必用 `add_messages`**：按消息 ID 更新而非盲目追加，保证重试和流式下的正确性。",
+          "【核心节点流转】`START` → `triage`（查工单与校验订单存在）→ `investigate`（收集订单、物流轨迹、退款历史）→ `assess`（按 R1-R7 规则或大模型判责输出 `liability`/`verdict`/`reason`）→ 条件路由分发给 `refund`（自动退款）/ `escalate`（转人工审批）/ 直接进 `notify`（驳回）→ `notify`（组装人能读懂的结论）→ `END`。",
+          "【双重幂等保障】针对 R3（同一订单已退过款），不仅在 `assess` 判责阶段拦截拒绝，在真正执行打款的 `refund` 节点开头也再次检查该 `order_id` 是否已有退款流水，防范人工审批误放行、并发重入或失败重试引发的重复退款资损。"
+        ],
+        "tip": "在生产系统中，除了应用层二次校验，资金退款表还必须在数据库层对 `order_id`（或退款幂等键）建唯一索引（Unique Index）实现最终强一致幂等。"
+      }
+    },
+    {
+      "id": 28,
+      "module": "云杉工单实战与架构",
+      "highlight": true,
+      "question": "高频面试笔试题：“某 AI 应用需要从文本中提取结构化字段与分类并输出 JSON，但线上运行中模型经常丢字段、类型错或编造非法分类，请说明如何约束与保障输出稳定性？”请结合 PDF 中的 `llm_assess` 交卷工具方案作答。",
+      "answer": {
+        "core": "采用“交卷工具（Tool Calling 强制结构化输出）”+ `Literal` 枚举/`Field` 约束 + 校验重试 + 确定性规则兜底的四层稳态方案。",
+        "points": [
+          "【1. 交卷工具替代纯 Prompt JSON】不要靠提示词祈祷输出 JSON，而是定义一个专职“交卷工具”（如 `@tool def submit_judgement(...)`），将目标输出字段定义为工具参数，通过 `llm.bind_tools([submit_judgement])` 绑定（必要时可用 `tool_choice` 强制必调），把输出交给大模型原生 Function Calling 的约束解码机制保障。",
+          "【2. 强类型与枚举防编造】对于分类字段，使用 `typing.Literal[\"logistics\", \"user\", \"unknown\"]` 与 `Literal[\"auto_refund\", \"human_review\", \"reject\", \"return_no_reason\"]`——`Literal` 在底层 JSON Schema 翻译时会自动变成 `enum` 枚举，彻底杜绝模型编造不存在的分类；配合 Pydantic `Field(description=...)` 约束理由必须有来源，同时将 `temperature=0` 降低随机性。",
+          "【3. 轻量提取，无需执行工具体】在 `llm_assess` 子图中可仅包含 `model` 节点，模型响应后直接提取 `ai_message.tool_calls[0][\"args\"]` 作为结构化判定结果，不必挂载 `ToolNode` 去执行空壳函数体。",
+          "【4. 失败处理与规则兜底】拿到结果后再做一次服务端 Pydantic 校验；若 `tool_calls` 为空或校验不通过，可携带报错信息重试 1~2 次，最终仍失败时返回 `{}` 优雅降级走确定性规则引擎（或转人工审核），确保线上永不崩溃。"
+        ],
+        "tip": "拓展加分：也可以提及 LangChain 的 `llm.with_structured_output(Schema)`（底层同样优先走 Tool Calling 或厂商原生 JSON Schema Structured Outputs），并说明验收时应跑 100~500 条测试集统计解析成功率与字段准确率。"
+      }
+    },
+    {
+      "id": 29,
+      "module": "云杉工单实战与架构",
+      "highlight": true,
+      "question": "在云杉优选工单系统的 FastAPI 服务（`main.py`）中，为什么要通过 `@app.middleware(\"http\")` 生成 `thread_id` 并挂载到 `request.state.thread_id`？结合 `build_graph()` 的全局缓存 `global _GRAPH`，分析 Web 服务集成 LangGraph 的工程要点。",
+      "answer": {
+        "core": "`request.state` 提供单次 HTTP 请求级安全隔离的上下文传递；`build_graph()` 单例懒加载避免每次请求重复编译图开销，但需注意无状态图复用与异步/并发安全。",
+        "points": [
+          "【HTTP 中间件与 `request.state` 的作用】在入口中间件统一生成（或从请求头提取）`thread_id` 并写入 `request.state.thread_id`，使后续所有路由、日志、LangGraph 调用都能共享本次请求的追踪标识；由于 `request.state` 作用域严格限定在当前单次请求内，高并发下不同请求之间完全隔离，不会串号。",
+          "【`build_graph()` 单例缓存的价值】`StateGraph.compile()` 会执行拓扑校验与运行图构造，通过 `global _GRAPH; if _GRAPH is None:` 实现进程内编译一次、多次复用，显著降低接口 RT 与 CPU 开销。",
+          "【Web 服务生产集成注意事项（拓展加分）】① FastAPI 中 `@app.middleware(\"http\")` 在标准异步框架下应写成 `async def my_middleware(request: Request, call_next)` 并 `await call_next(request)`，同步阻塞 `def` 路由/中间件会占用线程池；② 多线程启动期初始化 `_GRAPH` 可在 FastAPI `lifespan` 生命周期中提前编译完成，避免首次并发冷启动竞态；③ 若图启用了 `checkpointer`，调用 `graph.invoke` 时必须把 `config={\"configurable\": {\"thread_id\": thread_id}}` 传进去才能真正启用按单号/会话隔离的快照与断点续跑。"
+        ],
+        "tip": "另外注意接口返回体统一封装了 `status`（`completed`/`failed`）、`interrupt`、`error`、`elapsed`（耗时）及时间戳，方便前端统一展示和 SLA 监控。"
+      }
+    },
+    {
+      "id": 30,
+      "module": "云杉工单实战与架构",
+      "highlight": true,
+      "question": "综合架构设计题：假设你要为一家日咨询 500+、售后工单占 20%+ 的电商公司设计生产级“智能售后工单处理系统”，请综合两份 PDF 知识，给出分层架构设计（含流程编排、记忆设计、风控与 HITL、安全可观测及上线验收）。",
+      "answer": {
+        "core": "核心思想：用 LangGraph 编排主干状态机实现“确定性规则 + 大模型语义判责”双轮驱动，高风险走 HITL 人工审批，辅以三层记忆、工具治理中间件、全链路 Trace 与离线评测闭环。",
+        "points": [
+          "【1. 架构选型（混合编排而非盲目全自主 Multi-Agent）】售后退款涉及资金与明确制度（R1-R7），主干流程用 **LangGraph** 显式编排（`triage → investigate → rag/policy → assess → route → refund/escalate/notify`）；局部开放性任务（如多源取证或复杂话术沟通）按需调用单 Agent 或受控工具。",
+          "【2. 判责双保障（交卷工具 + 规则红线）】常规明确规则（已退过款 R3、金额>500 R4、90天退款≥3次 R5）用硬代码强兜底；复杂语义理解（如客户诉求是否属尺码不合/生鲜腐烂）用大模型 + `submit_judgement` 交卷工具（`Literal` 枚举约束）输出结构化结论，失败时自动降级规则/人工。",
+          "【3. 人机回环（HITL）与资金安全】高风险工单（大额、高频风控、生鲜定损、责任不明）在 `escalate` 节点基于 Checkpointer 暂停挂起，推送审批卡片给客服主管审核（通过/改金额/驳回）后断点续跑；退款工具严格做用户权限校验、参数白名单、SQL 参数化及应用+数据库双重幂等。",
+          "【4. 状态与三层记忆设计】① State 精简只放判断必需线索，`notes` 用 `operator.add`、`messages` 用 `add_messages`；② 瞬时记忆用 `RedisSaver`/`PostgresSaver` 按 `thread_id` 持久化支撑断点续跑；③ 多轮客服对话用 `SummarizationMiddleware` 控成本；④ 长期记忆用 `Store` + 向量库按 `user_id` 沉淀用户画像/风险标签。",
+          "【5. 防护、成本、可观测与验收】全链路配 `LoopGuard`（最大步数+参数归一化去重+线程池超时）和 `recursion_limit`；简单分类用轻量模型、复杂判责用旗舰模型实现成本分层；FastAPI 入口生成 `thread_id`/`trace_id`，全步写入 JSONL Trace 与 Token 成本日志；前端通过 `stream(version=\"v2\")` 融合 `custom` 进度与 `messages` 打字机输出；上线前基于历史抽样工单（如 200+ 标注集）跑准确率、错赔率、人工转接率与耗时测评，达标后灰度放量。"
+        ],
+        "tip": "回答系统设计题要体现“业务数据意识（日 500 咨询/100+ 工单/人工客服 5-8 人成本测算）+ 资金风控红线 + 工程可观测可验收”的全局视角。"
+      }
+    }
+  ]
+};
+
+    const STORAGE_KEY = "agent_langgraph_exam_v1_state";
+    const LETTERS = ["A", "B", "C", "D"];
+
+    const state = {
+      mode: "practice", // 'practice' | 'exam'
+      submitted: false,
+      choiceAns: {},     // { id: 0..3 }
+      judgeAns: {},      // { id: true|false }
+      shortNotes: {},    // { id: string }
+      shortEval: {},     // { id: 'master' | 'review' | 'miss' }
+      shortOpen: {},     // { id: boolean }
+      filterType: "all", // 'all' | 'choice' | 'judge' | 'short'
+      onlyHighlight: false,
+      onlyWrong: false,
+      onlyUnanswered: false,
+      elapsedSeconds: 0,
+      timerPaused: false
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderRichText(text) {
+      const parts = String(text).split(/(`[^`]+`)/g);
+      return parts.map((part) => {
+        if (part.startsWith("`") && part.endsWith("`") && part.length >= 2) {
+          return `<code>${escapeHtml(part.slice(1, -1))}</code>`;
+        }
+        return escapeHtml(part).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      }).join("");
+    }
+
+    function saveState() {
+      try {
+        const payload = {
+          mode: state.mode,
+          submitted: state.submitted,
+          choiceAns: state.choiceAns,
+          judgeAns: state.judgeAns,
+          shortNotes: state.shortNotes,
+          shortEval: state.shortEval,
+          elapsedSeconds: state.elapsedSeconds
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved.mode === "practice" || saved.mode === "exam") state.mode = saved.mode;
+        if (typeof saved.submitted === "boolean") state.submitted = saved.submitted;
+        if (saved.choiceAns && typeof saved.choiceAns === "object") state.choiceAns = saved.choiceAns;
+        if (saved.judgeAns && typeof saved.judgeAns === "object") state.judgeAns = saved.judgeAns;
+        if (saved.shortNotes && typeof saved.shortNotes === "object") state.shortNotes = saved.shortNotes;
+        if (saved.shortEval && typeof saved.shortEval === "object") state.shortEval = saved.shortEval;
+        if (typeof saved.elapsedSeconds === "number") state.elapsedSeconds = saved.elapsedSeconds;
+      } catch (e) {}
+    }
+
+    function shouldRevealObjective(type, id) {
+      if (state.submitted) return true;
+      if (state.mode === "practice") {
+        return type === "choice"
+          ? state.choiceAns[id] !== undefined
+          : state.judgeAns[id] !== undefined;
+      }
+      return false;
+    }
+
+    function buildQuestionDOM() {
+      const choiceContainer = document.getElementById("choiceContainer");
+      const judgeContainer = document.getElementById("judgeContainer");
+      const shortContainer = document.getElementById("shortContainer");
+
+      choiceContainer.innerHTML = EXAM_DATA.choices.map((q) => `
+        <article class="q-card" id="q-choice-${q.id}" data-type="choice" data-id="${q.id}">
+          <div class="q-header">
+            <div class="q-tags">
+              <span class="q-num">单选 #${String(q.id).padStart(2, "0")}</span>
+              <span class="tag-mod">${escapeHtml(q.module)}</span>
+              ${q.highlight ? '<span class="tag-hl">★ PDF黄标重点</span>' : ""}
+            </div>
+            <span class="q-status-badge" id="badge-choice-${q.id}" style="display:none;"></span>
+          </div>
+          <div class="q-title">${renderRichText(q.question)}</div>
+          <div class="options-list">
+            ${q.options.map((opt, idx) => `
+              <button type="button" class="option-btn" data-qtype="choice" data-qid="${q.id}" data-val="${idx}">
+                <span class="opt-letter">${LETTERS[idx]}</span>
+                <span class="opt-text">${renderRichText(opt)}</span>
+                <span class="opt-icon"></span>
+              </button>
+            `).join("")}
+          </div>
+          <div class="analysis-box" id="ana-choice-${q.id}">
+            <div class="analysis-head">📌 参考答案：${LETTERS[q.answer]}</div>
+            <div>${renderRichText(q.analysis)}</div>
+          </div>
+        </article>
+      `).join("");
+
+      judgeContainer.innerHTML = EXAM_DATA.judges.map((q) => `
+        <article class="q-card" id="q-judge-${q.id}" data-type="judge" data-id="${q.id}">
+          <div class="q-header">
+            <div class="q-tags">
+              <span class="q-num judge-num">判断 #${String(q.id).padStart(2, "0")}</span>
+              <span class="tag-mod">${escapeHtml(q.module)}</span>
+              ${q.highlight ? '<span class="tag-hl">★ PDF黄标重点</span>' : ""}
+            </div>
+            <span class="q-status-badge" id="badge-judge-${q.id}" style="display:none;"></span>
+          </div>
+          <div class="q-title">${renderRichText(q.question)}</div>
+          <div class="judge-grid">
+            <button type="button" class="judge-btn" data-qtype="judge" data-qid="${q.id}" data-val="true">✓ 正确（True）</button>
+            <button type="button" class="judge-btn" data-qtype="judge" data-qid="${q.id}" data-val="false">✗ 错误（False）</button>
+          </div>
+          <div class="analysis-box" id="ana-judge-${q.id}">
+            <div class="analysis-head">📌 参考判定：${q.answer ? "✓ 正确" : "✗ 错误"}</div>
+            <div>${renderRichText(q.analysis)}</div>
+          </div>
+        </article>
+      `).join("");
+
+      shortContainer.innerHTML = EXAM_DATA.shorts.map((q) => `
+        <article class="q-card" id="q-short-${q.id}" data-type="short" data-id="${q.id}">
+          <div class="q-header">
+            <div class="q-tags">
+              <span class="q-num short-num">简答 #${String(q.id).padStart(2, "0")}</span>
+              <span class="tag-mod">${escapeHtml(q.module)}</span>
+              ${q.highlight ? '<span class="tag-hl">★ PDF黄标重点</span>' : ""}
+            </div>
+            <span class="q-status-badge" id="badge-short-${q.id}" style="display:none;"></span>
+          </div>
+          <div class="q-title">${renderRichText(q.question)}</div>
+          <textarea class="short-textarea" id="ta-short-${q.id}" data-sid="${q.id}" placeholder="在此写下你的答题要点、关键 API 或架构思路（自动保存到本地）..."></textarea>
+          <div class="short-toolbar">
+            <button type="button" class="btn" data-toggle-short="${q.id}" id="btn-sa-${q.id}">👁 查看参考答案与要点</button>
+            <div class="self-eval-group">
+              <span class="eval-label">自评掌握度：</span>
+              <button type="button" class="eval-btn" data-eval-id="${q.id}" data-eval-val="master">✓ 已掌握 (+2分)</button>
+              <button type="button" class="eval-btn" data-eval-id="${q.id}" data-eval-val="review">◐ 需复习 (+1分)</button>
+              <button type="button" class="eval-btn" data-eval-id="${q.id}" data-eval-val="miss">✗ 未掌握 (0分)</button>
+            </div>
+          </div>
+          <div class="short-answer-panel" id="panel-short-${q.id}">
+            <div class="sa-core">
+              <span class="sa-core-label">核心结论</span>${renderRichText(q.answer.core)}
+            </div>
+            <ul class="sa-points">
+              ${q.answer.points.map((pt) => `<li>${renderRichText(pt)}</li>`).join("")}
+            </ul>
+            <div class="sa-tip">💡 <strong>面试加分 / 易错提示：</strong>${renderRichText(q.answer.tip)}</div>
+          </div>
+        </article>
+      `).join("");
+
+      // Build Answer Sheet Cells
+      document.getElementById("sheetChoice").innerHTML = EXAM_DATA.choices.map((q) =>
+        `<button type="button" class="sheet-cell ${q.highlight ? "has-hl" : ""}" id="cell-choice-${q.id}" data-jump="q-choice-${q.id}">${q.id}</button>`
+      ).join("");
+
+      document.getElementById("sheetJudge").innerHTML = EXAM_DATA.judges.map((q) =>
+        `<button type="button" class="sheet-cell ${q.highlight ? "has-hl" : ""}" id="cell-judge-${q.id}" data-jump="q-judge-${q.id}">${q.id}</button>`
+      ).join("");
+
+      document.getElementById("sheetShort").innerHTML = EXAM_DATA.shorts.map((q) =>
+        `<button type="button" class="sheet-cell ${q.highlight ? "has-hl" : ""}" id="cell-short-${q.id}" data-jump="q-short-${q.id}">${q.id}</button>`
+      ).join("");
+
+      const hlTotal =
+        EXAM_DATA.choices.filter((q) => q.highlight).length +
+        EXAM_DATA.judges.filter((q) => q.highlight).length +
+        EXAM_DATA.shorts.filter((q) => q.highlight).length;
+      document.getElementById("heroHighlightCount").textContent = `${hlTotal} / 90 题为核心黄标重点`;
+    }
+
+    function updateChoiceCard(q) {
+      const userVal = state.choiceAns[q.id];
+      const reveal = shouldRevealObjective("choice", q.id);
+      const card = document.getElementById(`q-choice-${q.id}`);
+      const btns = card.querySelectorAll(".option-btn");
+      const badge = document.getElementById(`badge-choice-${q.id}`);
+      const ana = document.getElementById(`ana-choice-${q.id}`);
+      const cell = document.getElementById(`cell-choice-${q.id}`);
+
+      btns.forEach((btn) => {
+        const idx = Number(btn.dataset.val);
+        const icon = btn.querySelector(".opt-icon");
+        btn.classList.remove("selected", "correct", "wrong");
+        icon.textContent = "";
+
+        if (reveal) {
+          if (idx === q.answer) {
+            btn.classList.add("correct");
+            icon.textContent = "✓";
+          } else if (userVal === idx && userVal !== q.answer) {
+            btn.classList.add("wrong");
+            icon.textContent = "✗";
+          }
+        } else if (userVal === idx) {
+          btn.classList.add("selected");
+        }
+      });
+
+      ana.classList.toggle("show", reveal);
+      cell.classList.remove("st-selected", "st-correct", "st-wrong");
+
+      if (userVal === undefined) {
+        if (state.submitted) {
+          badge.style.display = "inline-block";
+          badge.className = "q-status-badge bad";
+          badge.textContent = "未作答 · 正确答案 " + LETTERS[q.answer];
+          cell.classList.add("st-wrong");
+        } else {
+          badge.style.display = "none";
+        }
+      } else if (reveal) {
+        badge.style.display = "inline-block";
+        if (userVal === q.answer) {
+          badge.className = "q-status-badge ok";
+          badge.textContent = "✓ 回答正确 (+1分)";
+          cell.classList.add("st-correct");
+        } else {
+          badge.className = "q-status-badge bad";
+          badge.textContent = `✗ 选了 ${LETTERS[userVal]} · 正解 ${LETTERS[q.answer]}`;
+          cell.classList.add("st-wrong");
+        }
+      } else {
+        badge.style.display = "inline-block";
+        badge.className = "q-status-badge sel";
+        badge.textContent = `已选 ${LETTERS[userVal]}`;
+        cell.classList.add("st-selected");
+      }
+    }
+
+    function updateJudgeCard(q) {
+      const userVal = state.judgeAns[q.id];
+      const reveal = shouldRevealObjective("judge", q.id);
+      const card = document.getElementById(`q-judge-${q.id}`);
+      const btns = card.querySelectorAll(".judge-btn");
+      const badge = document.getElementById(`badge-judge-${q.id}`);
+      const ana = document.getElementById(`ana-judge-${q.id}`);
+      const cell = document.getElementById(`cell-judge-${q.id}`);
+
+      btns.forEach((btn) => {
+        const val = btn.dataset.val === "true";
+        btn.classList.remove("selected", "correct", "wrong");
+        if (reveal) {
+          if (val === q.answer) {
+            btn.classList.add("correct");
+          } else if (userVal === val && userVal !== q.answer) {
+            btn.classList.add("wrong");
+          }
+        } else if (userVal === val) {
+          btn.classList.add("selected");
+        }
+      });
+
+      ana.classList.toggle("show", reveal);
+      cell.classList.remove("st-selected", "st-correct", "st-wrong");
+
+      if (userVal === undefined) {
+        if (state.submitted) {
+          badge.style.display = "inline-block";
+          badge.className = "q-status-badge bad";
+          badge.textContent = "未作答 · 应为" + (q.answer ? "正确" : "错误");
+          cell.classList.add("st-wrong");
+        } else {
+          badge.style.display = "none";
+        }
+      } else if (reveal) {
+        badge.style.display = "inline-block";
+        if (userVal === q.answer) {
+          badge.className = "q-status-badge ok";
+          badge.textContent = "✓ 判断正确 (+1分)";
+          cell.classList.add("st-correct");
+        } else {
+          badge.className = "q-status-badge bad";
+          badge.textContent = `✗ 选了${userVal ? "正确" : "错误"} · 应为${q.answer ? "正确" : "错误"}`;
+          cell.classList.add("st-wrong");
+        }
+      } else {
+        badge.style.display = "inline-block";
+        badge.className = "q-status-badge sel";
+        badge.textContent = userVal ? "已选：正确" : "已选：错误";
+        cell.classList.add("st-selected");
+      }
+    }
+
+    function updateShortCard(q) {
+      const ta = document.getElementById(`ta-short-${q.id}`);
+      if (ta.value !== (state.shortNotes[q.id] || "")) {
+        ta.value = state.shortNotes[q.id] || "";
+      }
+      const ev = state.shortEval[q.id];
+      const open = !!state.shortOpen[q.id];
+      const panel = document.getElementById(`panel-short-${q.id}`);
+      const toggleBtn = document.getElementById(`btn-sa-${q.id}`);
+      const badge = document.getElementById(`badge-short-${q.id}`);
+      const cell = document.getElementById(`cell-short-${q.id}`);
+      const card = document.getElementById(`q-short-${q.id}`);
+
+      panel.classList.toggle("show", open);
+      toggleBtn.textContent = open ? "🙈 收起参考答案" : "👁 查看参考答案与要点";
+
+      card.querySelectorAll(".eval-btn").forEach((b) => {
+        b.classList.remove("active-master", "active-review", "active-miss");
+        if (b.dataset.evalVal === ev) {
+          if (ev === "master") b.classList.add("active-master");
+          if (ev === "review") b.classList.add("active-review");
+          if (ev === "miss") b.classList.add("active-miss");
+        }
+      });
+
+      cell.classList.remove("st-selected", "st-correct", "st-wrong", "st-review");
+      const hasNote = (state.shortNotes[q.id] || "").trim().length > 0;
+
+      if (ev === "master") {
+        badge.style.display = "inline-block";
+        badge.className = "q-status-badge ok";
+        badge.textContent = "✓ 已掌握 (+2分)";
+        cell.classList.add("st-correct");
+      } else if (ev === "review") {
+        badge.style.display = "inline-block";
+        badge.className = "q-status-badge rev";
+        badge.textContent = "◐ 需复习 (+1分)";
+        cell.classList.add("st-review");
+      } else if (ev === "miss") {
+        badge.style.display = "inline-block";
+        badge.className = "q-status-badge bad";
+        badge.textContent = "✗ 未掌握 (0分)";
+        cell.classList.add("st-wrong");
+      } else if (hasNote) {
+        badge.style.display = "inline-block";
+        badge.className = "q-status-badge sel";
+        badge.textContent = "已作答 · 待自评";
+        cell.classList.add("st-selected");
+      } else {
+        badge.style.display = "none";
+      }
+    }
+
+    function updateStatsAndFilters() {
+      let choiceDone = 0, choiceRight = 0;
+      let judgeDone = 0, judgeRight = 0;
+      let shortDone = 0, shortScore = 0;
+
+      EXAM_DATA.choices.forEach((q) => {
+        if (state.choiceAns[q.id] !== undefined) {
+          choiceDone++;
+          if (state.choiceAns[q.id] === q.answer) choiceRight++;
+        }
+      });
+
+      EXAM_DATA.judges.forEach((q) => {
+        if (state.judgeAns[q.id] !== undefined) {
+          judgeDone++;
+          if (state.judgeAns[q.id] === q.answer) judgeRight++;
+        }
+      });
+
+      EXAM_DATA.shorts.forEach((q) => {
+        const ev = state.shortEval[q.id];
+        const hasNote = (state.shortNotes[q.id] || "").trim().length > 0;
+        if (ev || hasNote) shortDone++;
+        if (ev === "master") shortScore += 2;
+        else if (ev === "review") shortScore += 1;
+      });
+
+      const totalDone = choiceDone + judgeDone + shortDone;
+      const objDone = choiceDone + judgeDone;
+      const objRight = choiceRight + judgeRight;
+      const pct = Math.round((totalDone / 90) * 100);
+
+      document.getElementById("statAnswered").textContent = totalDone;
+      document.getElementById("statShortScore").textContent = shortScore;
+      document.getElementById("sidebarPercent").textContent = `${pct}%`;
+      document.getElementById("progressText").textContent = `已完成 ${totalDone} / 90 题`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("cntChoice").textContent = `${choiceDone}/40`;
+      document.getElementById("cntJudge").textContent = `${judgeDone}/20`;
+      document.getElementById("cntShort").textContent = `${shortDone}/30`;
+
+      const hideScore = state.mode === "exam" && !state.submitted;
+      document.getElementById("statObjScore").textContent = hideScore ? "交卷显示" : objRight;
+      document.getElementById("accuracyText").textContent =
+        hideScore
+          ? "考试模式中"
+          : (objDone > 0 ? `客观正确率 ${Math.round((objRight / objDone) * 100)}%` : "客观正确率 --");
+
+      document.getElementById("footerSummaryHint").textContent =
+        `当前已完成客观题 ${objDone}/60 题、简答题 ${shortDone}/30 题；点击右侧按钮查看完整六大模块成绩报告。`;
+
+      // Apply visibility filters
+      let visChoice = 0, visJudge = 0, visShort = 0;
+
+      EXAM_DATA.choices.forEach((q) => {
+        const el = document.getElementById(`q-choice-${q.id}`);
+        let show = state.filterType === "all" || state.filterType === "choice";
+        if (show && state.onlyHighlight && !q.highlight) show = false;
+        if (show && state.onlyUnanswered && state.choiceAns[q.id] !== undefined) show = false;
+        if (show && state.onlyWrong) {
+          const revealed = shouldRevealObjective("choice", q.id);
+          const isWrong = revealed && state.choiceAns[q.id] !== q.answer;
+          if (!isWrong) show = false;
+        }
+        el.style.display = show ? "" : "none";
+        if (show) visChoice++;
+      });
+
+      EXAM_DATA.judges.forEach((q) => {
+        const el = document.getElementById(`q-judge-${q.id}`);
+        let show = state.filterType === "all" || state.filterType === "judge";
+        if (show && state.onlyHighlight && !q.highlight) show = false;
+        if (show && state.onlyUnanswered && state.judgeAns[q.id] !== undefined) show = false;
+        if (show && state.onlyWrong) {
+          const revealed = shouldRevealObjective("judge", q.id);
+          const isWrong = revealed && state.judgeAns[q.id] !== q.answer;
+          if (!isWrong) show = false;
+        }
+        el.style.display = show ? "" : "none";
+        if (show) visJudge++;
+      });
+
+      EXAM_DATA.shorts.forEach((q) => {
+        const el = document.getElementById(`q-short-${q.id}`);
+        const ev = state.shortEval[q.id];
+        const hasNote = (state.shortNotes[q.id] || "").trim().length > 0;
+        let show = state.filterType === "all" || state.filterType === "short";
+        if (show && state.onlyHighlight && !q.highlight) show = false;
+        if (show && state.onlyUnanswered && (ev || hasNote)) show = false;
+        if (show && state.onlyWrong && !(ev === "miss" || ev === "review")) show = false;
+        el.style.display = show ? "" : "none";
+        if (show) visShort++;
+      });
+
+      document.getElementById("secChoiceWrap").style.display = visChoice > 0 ? "" : "none";
+      document.getElementById("secJudgeWrap").style.display = visJudge > 0 ? "" : "none";
+      document.getElementById("secShortWrap").style.display = visShort > 0 ? "" : "none";
+      document.getElementById("emptyState").classList.toggle("show", (visChoice + visJudge + visShort) === 0);
+
+      // Update mode switch & pills UI
+      document.getElementById("btnModePractice").classList.toggle("active", state.mode === "practice");
+      document.getElementById("btnModeExam").classList.toggle("active", state.mode === "exam");
+      document.getElementById("pillHighlight").classList.toggle("active-hl", state.onlyHighlight);
+      document.getElementById("pillWrong").classList.toggle("active-err", state.onlyWrong);
+      document.getElementById("pillUnanswered").classList.toggle("active-un", state.onlyUnanswered);
+
+      const allShortOpen = EXAM_DATA.shorts.every((q) => !!state.shortOpen[q.id]);
+      document.getElementById("btnToggleAllShort").textContent = allShortOpen ? "🙈 收起简答答案" : "👁 展开简答答案";
+
+      if (document.getElementById("reportCard").classList.contains("show")) {
+        renderReport();
+      }
+    }
+
+    function renderAllCards() {
+      EXAM_DATA.choices.forEach(updateChoiceCard);
+      EXAM_DATA.judges.forEach(updateJudgeCard);
+      EXAM_DATA.shorts.forEach(updateShortCard);
+      updateStatsAndFilters();
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function renderReport() {
+      let cRight = 0, jRight = 0, cDone = 0, jDone = 0, sScore = 0, sEvalCnt = 0;
+      const modStats = {};
+
+      function ensureMod(name) {
+        if (!modStats[name]) modStats[name] = { objTotal: 0, objRight: 0, shortTotal: 0, shortScore: 0 };
+        return modStats[name];
+      }
+
+      EXAM_DATA.choices.forEach((q) => {
+        const m = ensureMod(q.module);
+        m.objTotal++;
+        if (state.choiceAns[q.id] !== undefined) {
+          cDone++;
+          if (state.choiceAns[q.id] === q.answer) {
+            cRight++;
+            m.objRight++;
+          }
+        }
+      });
+
+      EXAM_DATA.judges.forEach((q) => {
+        const m = ensureMod(q.module);
+        m.objTotal++;
+        if (state.judgeAns[q.id] !== undefined) {
+          jDone++;
+          if (state.judgeAns[q.id] === q.answer) {
+            jRight++;
+            m.objRight++;
+          }
+        }
+      });
+
+      EXAM_DATA.shorts.forEach((q) => {
+        const m = ensureMod(q.module);
+        m.shortTotal += 2;
+        const ev = state.shortEval[q.id];
+        if (ev) sEvalCnt++;
+        if (ev === "master") { sScore += 2; m.shortScore += 2; }
+        else if (ev === "review") { sScore += 1; m.shortScore += 1; }
+      });
+
+      const objScore = cRight + jRight;
+      const objRate = Math.round((objScore / 60) * 100);
+      const totalScore = objScore + sScore;
+
+      document.getElementById("reportSummaryGrid").innerHTML = `
+        <div class="report-kpi">
+          <div class="report-kpi-num">${objScore} / 60</div>
+          <div class="report-kpi-label">客观题总分（单选 ${cRight}/40 · 判断 ${jRight}/20）</div>
+        </div>
+        <div class="report-kpi">
+          <div class="report-kpi-num" style="color:${objRate >= 80 ? 'var(--success)' : objRate >= 60 ? 'var(--warn)' : 'var(--danger)'}">${objRate}%</div>
+          <div class="report-kpi-label">客观题满分达成率（已答 ${cDone + jDone}/60）</div>
+        </div>
+        <div class="report-kpi">
+          <div class="report-kpi-num" style="color:#d97706;">${sScore} / 60</div>
+          <div class="report-kpi-label">简答题自评分（已自评 ${sEvalCnt}/30）</div>
+        </div>
+        <div class="report-kpi">
+          <div class="report-kpi-num" style="color:#0f172a;">${totalScore} / 120</div>
+          <div class="report-kpi-label">综合总分 · 用时 ${formatTime(state.elapsedSeconds)}</div>
+        </div>
+      `;
+
+      document.getElementById("moduleBreakdown").innerHTML = Object.entries(modStats).map(([modName, m]) => {
+        const rate = m.objTotal ? Math.round((m.objRight / m.objTotal) * 100) : 0;
+        const barColor = rate >= 80 ? "#10b981" : rate >= 60 ? "#f59e0b" : "#ef4444";
+        return `
+          <div class="mod-item">
+            <div class="mod-item-top">
+              <span>${escapeHtml(modName)}</span>
+              <span style="color:${barColor}">${m.objRight}/${m.objTotal} (${rate}%)</span>
+            </div>
+            <div class="mod-bar-track">
+              <div class="mod-bar-fill" style="width:${rate}%; background:${barColor};"></div>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-muted); margin-top:5px;">
+              简答自评：${m.shortScore} / ${m.shortTotal} 分
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function submitExam() {
+      state.submitted = true;
+      saveState();
+      renderAllCards();
+      const reportCard = document.getElementById("reportCard");
+      reportCard.classList.add("show");
+      renderReport();
+      reportCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function bindEvents() {
+      // Delegated click for options, judge buttons, short toggles, self eval
+      document.addEventListener("click", (e) => {
+        const optBtn = e.target.closest(".option-btn");
+        if (optBtn) {
+          const qid = Number(optBtn.dataset.qid);
+          const val = Number(optBtn.dataset.val);
+          state.choiceAns[qid] = val;
+          saveState();
+          const q = EXAM_DATA.choices.find((x) => x.id === qid);
+          updateChoiceCard(q);
+          updateStatsAndFilters();
+          return;
+        }
+
+        const jBtn = e.target.closest(".judge-btn");
+        if (jBtn) {
+          const qid = Number(jBtn.dataset.qid);
+          const val = jBtn.dataset.val === "true";
+          state.judgeAns[qid] = val;
+          saveState();
+          const q = EXAM_DATA.judges.find((x) => x.id === qid);
+          updateJudgeCard(q);
+          updateStatsAndFilters();
+          return;
+        }
+
+        const saToggle = e.target.closest("[data-toggle-short]");
+        if (saToggle) {
+          const sid = Number(saToggle.dataset.toggleShort);
+          state.shortOpen[sid] = !state.shortOpen[sid];
+          const q = EXAM_DATA.shorts.find((x) => x.id === sid);
+          updateShortCard(q);
+          updateStatsAndFilters();
+          return;
+        }
+
+        const evalBtn = e.target.closest("[data-eval-id]");
+        if (evalBtn) {
+          const sid = Number(evalBtn.dataset.evalId);
+          const val = evalBtn.dataset.evalVal;
+          state.shortEval[sid] = state.shortEval[sid] === val ? undefined : val;
+          if (!state.shortEval[sid]) delete state.shortEval[sid];
+          saveState();
+          const q = EXAM_DATA.shorts.find((x) => x.id === sid);
+          updateShortCard(q);
+          updateStatsAndFilters();
+          return;
+        }
+
+        const jumpCell = e.target.closest("[data-jump]");
+        if (jumpCell) {
+          const targetId = jumpCell.dataset.jump;
+          // If hidden by filter, reset type/filter so user can jump reliably
+          const target = document.getElementById(targetId);
+          if (target) {
+            if (target.style.display === "none") {
+              state.filterType = "all";
+              state.onlyHighlight = false;
+              state.onlyWrong = false;
+              state.onlyUnanswered = false;
+              document.querySelectorAll(".tab-btn").forEach((t) => t.classList.toggle("active", t.dataset.type === "all"));
+              updateStatsAndFilters();
+            }
+            closeDrawer();
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
+            target.classList.remove("flash-focus");
+            void target.offsetWidth;
+            target.classList.add("flash-focus");
+          }
+          return;
+        }
+      });
+
+      // Short answer text input auto-save
+      document.addEventListener("input", (e) => {
+        if (e.target.classList.contains("short-textarea")) {
+          const sid = Number(e.target.dataset.sid);
+          state.shortNotes[sid] = e.target.value;
+          saveState();
+          const q = EXAM_DATA.shorts.find((x) => x.id === sid);
+          updateShortCard(q);
+          updateStatsAndFilters();
+        }
+      });
+
+      // Mode switch
+      document.getElementById("btnModePractice").addEventListener("click", () => {
+        state.mode = "practice";
+        saveState();
+        renderAllCards();
+      });
+
+      document.getElementById("btnModeExam").addEventListener("click", () => {
+        state.mode = "exam";
+        state.submitted = false;
+        document.getElementById("reportCard").classList.remove("show");
+        saveState();
+        renderAllCards();
+      });
+
+      // Submit buttons
+      document.getElementById("btnSubmitTop").addEventListener("click", submitExam);
+      document.getElementById("btnSubmitBottom").addEventListener("click", submitExam);
+      document.getElementById("btnCloseReport").addEventListener("click", () => {
+        document.getElementById("reportCard").classList.remove("show");
+      });
+      document.getElementById("btnFilterWrongFromReport").addEventListener("click", () => {
+        state.filterType = "all";
+        state.onlyWrong = true;
+        state.onlyUnanswered = false;
+        document.querySelectorAll(".tab-btn").forEach((t) => t.classList.toggle("active", t.dataset.type === "all"));
+        updateStatsAndFilters();
+      });
+
+      // Toggle all short answers
+      document.getElementById("btnToggleAllShort").addEventListener("click", () => {
+        const allOpen = EXAM_DATA.shorts.every((q) => !!state.shortOpen[q.id]);
+        EXAM_DATA.shorts.forEach((q) => { state.shortOpen[q.id] = !allOpen; });
+        renderAllCards();
+      });
+
+      // Print
+      document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+      // Reset
+      document.getElementById("btnReset").addEventListener("click", () => {
+        if (!confirm("确定要清空所有选择、判断、简答作答记录并重新开始计时吗？")) return;
+        state.submitted = false;
+        state.choiceAns = {};
+        state.judgeAns = {};
+        state.shortNotes = {};
+        state.shortEval = {};
+        state.shortOpen = {};
+        state.elapsedSeconds = 0;
+        document.getElementById("reportCard").classList.remove("show");
+        saveState();
+        renderAllCards();
+        document.getElementById("statTimer").textContent = "00:00";
+      });
+
+      // Scroll top
+      document.getElementById("btnScrollTop").addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // Filter tabs
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filterType = btn.dataset.type;
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          updateStatsAndFilters();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      // Filter pills
+      document.getElementById("pillHighlight").addEventListener("click", () => {
+        state.onlyHighlight = !state.onlyHighlight;
+        updateStatsAndFilters();
+      });
+
+      document.getElementById("pillWrong").addEventListener("click", () => {
+        state.onlyWrong = !state.onlyWrong;
+        if (state.onlyWrong) state.onlyUnanswered = false;
+        updateStatsAndFilters();
+      });
+
+      document.getElementById("pillUnanswered").addEventListener("click", () => {
+        state.onlyUnanswered = !state.onlyUnanswered;
+        if (state.onlyUnanswered) state.onlyWrong = false;
+        updateStatsAndFilters();
+      });
+
+      // Timer
+      document.getElementById("btnToggleTimer").addEventListener("click", () => {
+        state.timerPaused = !state.timerPaused;
+        document.getElementById("btnToggleTimer").textContent = state.timerPaused ? "▶" : "⏸";
+      });
+
+      // Mobile drawer
+      document.getElementById("mobileSheetBtn").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.toggle("open");
+        document.getElementById("drawerBackdrop").classList.toggle("show");
+      });
+      document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+    }
+
+    function closeDrawer() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("drawerBackdrop").classList.remove("show");
+    }
+
+    function startTimer() {
+      document.getElementById("statTimer").textContent = formatTime(state.elapsedSeconds);
+      setInterval(() => {
+        if (!state.timerPaused) {
+          state.elapsedSeconds++;
+          document.getElementById("statTimer").textContent = formatTime(state.elapsedSeconds);
+          if (state.elapsedSeconds % 10 === 0) saveState();
+        }
+      }, 1000);
+    }
+
+    // Initialize
+    loadState();
+    buildQuestionDOM();
+    bindEvents();
+    renderAllCards();
+    if (state.submitted) {
+      document.getElementById("reportCard").classList.add("show");
+      renderReport();
+    }
+    startTimer();
+  </script>
+</body>
+</html>
